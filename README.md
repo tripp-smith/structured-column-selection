@@ -8,6 +8,10 @@ under orthogonal-row structure (`A Aᵀ = I`) for Simons Workshop Problem 4.1.
 Machine-checked randomized quasi-optimal column selection for the
 orthogonal-row case of Simons Problem 4.1.
 
+The PaperLib toolchain migration is in progress. The compatibility baseline
+at `6e51cdb` has 103 audited milestone theorems and 230 Python tests.
+The migration contract and verification gates are in [RESEARCH.md](RESEARCH.md#paperlib-integration).
+
 The current reverse-sampling phase supplies an exact rational executable
 sampler alongside the all-real finite kernel theorem. Python/RNG extraction
 into Lean is not claimed. Unconditional inverse-expectation equality is false with

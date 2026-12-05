@@ -1,5 +1,21 @@
 # Research threads
 
+## PaperLib integration
+
+The first phase upgrades Lean and mathlib from 4.33 to 4.36 and pins
+`google-deepmind/formal-papers` at `91adefe6461210c45db016e24d90cbff62062886`.
+Acceptance requires the existing public signatures, axiom audit, expected-type
+consumers and Python suite to pass under the new toolchain. Test the named
+upstream imports individually before substituting any foundational proof.
+The reference revision `6e51cdb` passed `./scripts/verify.sh` with 103
+audited theorems and 230 Python tests.
+
+Subsequent phases cover Cauchy–Binet reuse, the volume-measure and
+least-squares comparison, CPQR on equal-volume bases, singular-value tails,
+approximately orthogonal frames, and sampling followed by refinement.
+Outcome 3 requires a bound for `cpqrSet A` on a static class with a
+structured family satisfying the hypotheses.
+
 ## Original-SPEC obligation ledger
 
 This is the canonical reading of SPEC §16 and §19. A later phase note does
