@@ -1538,4 +1538,13 @@ theorem milestoneD_conditionedFrame_volume_good_mass {k n : ℕ} (A : Matrix (Fi
       {S | t ≤ (Aᵀ.rowSetSubmatrix S).singularValue (k - 1)} :=
   conditionedFrame_volume_good_mass A hκ hA hδ
 
+open MeasureTheory in
+theorem milestoneD_conditionedFrame_volume_residual_le {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) {κ : ℝ} (hA : WellConditionedRows A κ)
+    (y : Fin n → ℝ) :
+    let μ := PaperLib.ProbabilityTheory.volumeSamplingMeasure A k (wellConditionedRows_rank_eq A hA).ge
+    (∫ J, ‖WithLp.toLp 2 (Aᵀ *ᵥ PaperLib.Matrix.volSampleLS Aᵀ y J - y)‖ ^ 2 ∂μ) ≤
+      ((k : ℝ) + 1) * ‖WithLp.toLp 2 ((1 - Aᵀ * Aᵀ.pinv) *ᵥ y)‖ ^ 2 :=
+  conditionedFrame_volume_residual_le A hA y
+
 end StructuredColumnSelection

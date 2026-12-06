@@ -134,3 +134,4 @@ Public structural theorems may depend only on `propext`,
 #print axioms StructuredColumnSelection.milestoneD_approxFrame_sigmaMin_ge
 #print axioms StructuredColumnSelection.milestoneD_approxFrame_volume_good_mass
 #print axioms StructuredColumnSelection.milestoneD_conditionedFrame_volume_good_mass
+#print axioms StructuredColumnSelection.milestoneD_conditionedFrame_volume_residual_le

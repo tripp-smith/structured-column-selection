@@ -22,3 +22,29 @@ At the pinned revision, `#print axioms Matrix.det_mul_eq_sum_powersetCard_fin`
 reported `propext`, `Classical.choice`, and `Quot.sound`.
 
 [Upstream determinant source](https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/PaperLib/LinearAlgebra/Determinant/CauchyBinet.lean)
+
+## Import audits
+
+- The determinantal `LEnsemble` and least-squares `VolumeSampling`
+  results use the design `Aᵀ` and enumerate `k` rows. The adapter
+  proves agreement with local sorted k-column selection and uses
+  the determinant of `A * Aᵀ` as the normalizer. The residual inequality
+  covers singular support. Its equality has a full-support premise.
+  [Determinantal volume sampling](https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/PaperLib/Probability/PointProcess/DeterminantalPointProcess/VolumeSampling.lean)
+- The matrix `VolumeSampling` module assigns mass to subtype-indexed
+  square subsets. Its threshold scales by the full design's least
+  singular value. Amplification uses the maximum least singular
+  value among independent draws. Both statements retain the
+  rank-positivity hypotheses of the pinned source.
+  [Matrix volume sampling](https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/PaperLib/Analysis/Matrix/VolumeSampling.lean)
+- The `CompactSVD` theorem identifies the singular values of an
+  ordered thin SVD with the operator singular values. The Parseval
+  specialization supplies the orthonormal frame, identity right factor
+  and diagonal of ones, with the thin dimension identified by rank.
+  [Compact SVD](https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/PaperLib/Analysis/Matrix/CompactSVD.lean)
+- The `ColumnSamplingSVD` Gram-error theorem uses independent
+  reweighted column indices with replacement. Its Frobenius error
+  implies the approximate-frame defect through the audited
+  spectral/Frobenius norm comparison. This theorem supplies a panel
+  under its own sampling assumptions.
+  [Reweighted column sampling](https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/PaperLib/NumericalAnalysis/LinearAlgebra/ColumnSamplingSVD.lean)

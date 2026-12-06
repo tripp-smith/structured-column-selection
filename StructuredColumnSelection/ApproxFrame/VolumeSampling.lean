@@ -4,6 +4,7 @@ import StructuredColumnSelection.CSSPBridge
 import Mathlib.Analysis.Matrix.Order
 import PaperLib.NumericalAnalysis.LinearAlgebra.ColumnSamplingSVD
 import StructuredColumnSelection.Probability.SigmaMinTail
+import PaperLib.Probability.PointProcess.DeterminantalPointProcess.VolumeSampling
 
 namespace StructuredColumnSelection
 
@@ -192,6 +193,31 @@ theorem approxFrame_sigmaMin_ge {k n : ℕ} (A : Matrix (Fin k) (Fin n) ℝ)
   exact (sq_le_sq₀ (Real.sqrt_nonneg _) hs).mp (by
     rw [Real.sq_sqrt (sub_nonneg.mpr he.le)]
     exact hsSq)
+
+theorem wellConditionedRows_rank_eq {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) {κ : ℝ} (hA : WellConditionedRows A κ) :
+    A.rank = k := by
+  have hr := (Matrix.singularValue_pos_iff Aᵀ (k - 1)).1 hA.2.1
+  rw [Matrix.rank_transpose] at hr
+  have hu : A.rank ≤ k := by
+    simpa only [Fintype.card_fin] using A.rank_le_card_height
+  have hk := hA.1
+  omega
+
+open MeasureTheory in
+/-- The least-squares residual bound under volume selection of a full-rank
+conditioned frame. The volume law uses the row design `Aᵀ`. -/
+theorem conditionedFrame_volume_residual_le {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) {κ : ℝ} (hA : WellConditionedRows A κ)
+    (y : Fin n → ℝ) :
+    let μ := PaperLib.ProbabilityTheory.volumeSamplingMeasure A k (wellConditionedRows_rank_eq A hA).ge
+    (∫ J, ‖WithLp.toLp 2 (Aᵀ *ᵥ PaperLib.Matrix.volSampleLS Aᵀ y J - y)‖ ^ 2 ∂μ) ≤
+      ((k : ℝ) + 1) * ‖WithLp.toLp 2 ((1 - Aᵀ * Aᵀ.pinv) *ᵥ y)‖ ^ 2 := by
+  intro μ
+  have hRank : Aᵀ.rank = Fintype.card (Fin k) := by
+    rw [Matrix.rank_transpose, Fintype.card_fin, wellConditionedRows_rank_eq A hA]
+  simpa only [μ, Matrix.transpose_transpose, Fintype.card_fin] using
+    PaperLib.ProbabilityTheory.integral_norm_sq_mulVec_volSampleLS_sub_le hRank y
 
 open MeasureTheory in
 theorem approxFrame_volume_good_mass {k n : ℕ} (A : Matrix (Fin k) (Fin n) ℝ)
