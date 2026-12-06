@@ -25,6 +25,20 @@ on the two dimensions. The existing MathlibReady wrapper and downstream
 adjugate identity must still compile. [FOUNDATIONS.md](FOUNDATIONS.md)
 records the other candidate replacements and their statement differences.
 
+### Volume expectation
+
+The bridge uses the same sorted square block in the determinant law and
+the fixed-cardinality determinantal measure. Transposing the selected
+frame gives the upstream row selection. Both laws divide squared volume
+by `det (A * Aᵀ)`.
+
+On each positive-mass basis, the sum of squared residuals for all
+coordinate responses is its squared inverse Frobenius norm plus
+`n - 2k`. PaperLib's least-squares residual inequality then gives
+the actual inverse-trace expectation and its Markov tail. Equality
+requires full support. The canonical original-SPEC ledger records the
+separate adjugate identity, which includes singular terms.
+
 ## Original-SPEC obligation ledger
 
 This is the canonical reading of SPEC §16 and §19. A later phase note does
