@@ -267,7 +267,7 @@ theorem paperlib_volume_inv_trace_markov {k n : ℕ} (A : Matrix (Fin k) (Fin n)
       simp
     · have he := gram_inv_is_gram A J hd
       rw [selectedInvTrace, ← he, ← frobenius_sq_eq_trace]
-      positivity
+      exact mul_nonneg (hv J) (sq_nonneg _)
   have h := weightedMarkov s (volumeWeight A) (fun J => volumeWeight A J * selectedInvTrace A J)
     (fun J _ => hv J) (fun J _ => hx J) ht
   have hevent : ∑ J ∈ s.filter (fun J => t < selectedInvTrace A J), volumeWeight A J =
@@ -278,7 +278,7 @@ theorem paperlib_volume_inv_trace_markov {k n : ℕ} (A : Matrix (Fin k) (Fin n)
     by_cases hz : volumeWeight A J = 0
     · simp [hz]
     · have hp := lt_of_le_of_ne (hv J) (Ne.symm hz)
-      rw [mul_lt_mul_iff_left₀ hp]
+      rw [mul_lt_mul_iff_right₀ hp]
   rw [hevent]
   refine h.trans (mul_le_mul_of_nonneg_left ?_ (inv_nonneg.mpr ht.le))
   rw [← paperlib_volume_inv_trace_eq_local A]
