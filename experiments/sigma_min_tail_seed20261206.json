@@ -1,4 +1,6 @@
 {
+  "revision": "33accf1cf7d91ae2d0c9c98323bb79071b3604a7",
+  "seed": 20261206,
   "exact_one_row": [
     {
       "singular_value_cutoff_inclusive": "3/5",
