@@ -1,5 +1,12 @@
 ## 1. Project objective
 
+**PROVED.** For an orthogonal-row frame, the repository's least-index
+CPQR order admits a PaperLib column-pivoted QR factorization.
+`milestoneE_exists_paperlibQR_following_cpqr` identifies every prefix and
+squared diagonal pivot with the local residual construction. The
+[compatibility contract](RESEARCH.md#least-index-paperlib-qr-compatibility)
+records the hypotheses and verification.
+
 The [PaperLib follow-up](RESEARCH.md#paperlib-follow-up-verification-plan)
 records the contracts and verification for the additional bridges and
 the executable stopped-panel refinement. Its proved statements and

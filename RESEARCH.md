@@ -29,6 +29,13 @@ these witnesses. The independent exact rational test uses a negative
 first pivot column, a four-way tie at the second pivot, and a nonsorted
 unselected suffix.
 
+To use the bridge, obtain the permutation, factors, and prefix equality
+from `milestoneE_exists_paperlibQR_following_cpqr A hA`. Specialize the
+prefix equality at `k` to supply the same-basis premise of
+`milestoneE_cpqr_residual_prod_eq_paperlib_diag_prod`. The
+[PR verification receipt](https://github.com/tripp-smith/structured-column-selection/pull/74)
+records the exact checked revision and merge checks.
+
 ## PaperLib follow-up verification plan
 
 The follow-up starts from main at `e333f69`. Each component must name its

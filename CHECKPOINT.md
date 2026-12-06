@@ -5,7 +5,8 @@ PaperLib factorization for the actual least-index order on orthogonal-row
 frames. Every prefix and squared diagonal agrees with the local CPQR.
 The [proof contract](RESEARCH.md#least-index-paperlib-qr-compatibility)
 records the trailing-residual argument and the unchanged tie behavior
-of the unrestricted PaperLib predicate.
+of the unrestricted PaperLib predicate. [PR #74](https://github.com/tripp-smith/structured-column-selection/pull/74)
+contains the verification receipt.
 
 See the [PaperLib follow-up verification plan](RESEARCH.md#paperlib-follow-up-verification-plan)
 for the entrywise comparison, pivot compatibility, structured probability
@@ -19,7 +20,7 @@ are recorded at the end of this file and in that ledger. The current reverse-vol
 verification and delivery receipt is linked from README. Outcome 2 and the
 CSSP bridge were proved before the PaperLib integration.
 
-**PROVED** in the PaperLib draft PR stack. The Cauchy–Binet adapter
+**PROVED** in the PaperLib integration. The Cauchy–Binet adapter
 preserves the commutative-ring interface. The volume bridge recovers
 the inverse-trace inequality, full-support equality, and Markov
 bound from PaperLib's least-squares results. The equal-volume CPQR
