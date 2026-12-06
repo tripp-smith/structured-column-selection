@@ -182,8 +182,8 @@ lemma appendColumn_eq_submatrix_appendEnum {k n : ℕ}
 noncomputable def appendToInsertEquiv {n : ℕ} (J : Finset (Fin n)) (j : Fin n)
     (hj : j ∉ J) : Fin (J.card + 1) ≃ Fin (insert j J).card :=
   (Equiv.ofInjective (appendEnum J j) (appendEnum_injective J j hj)).trans <|
-    (Equiv.setCongr (appendEnum_range J j hj)).trans <|
-      (Equiv.setCongr
+    (Set.equivOfEq (appendEnum_range J j hj)).trans <|
+      (Set.equivOfEq
         ((Finset.range_orderEmbOfFin (insert j J) rfl).trans
           (Finset.coe_insert j J)).symm).trans
         (Equiv.ofInjective ((insert j J).orderEmbOfFin rfl)
@@ -196,10 +196,10 @@ lemma appendEnum_eq_orderEmb {n : ℕ} (J : Finset (Fin n)) (j : Fin n)
   unfold appendToInsertEquiv
   rw [Equiv.trans_apply, Equiv.trans_apply, Equiv.trans_apply]
   set b :=
-    (Equiv.setCongr
+    (Set.equivOfEq
         ((Finset.range_orderEmbOfFin (insert j J) rfl).trans
           (Finset.coe_insert j J)).symm)
-      ((Equiv.setCongr (appendEnum_range J j hj))
+      ((Set.equivOfEq (appendEnum_range J j hj))
         (Equiv.ofInjective (appendEnum J j) (appendEnum_injective J j hj) p))
   have hord := Equiv.apply_ofInjective_symm
     ((insert j J).orderEmbOfFin rfl).injective b
@@ -494,7 +494,7 @@ theorem cpqr_volume_ge_binomial {k n : ℕ}
     (n.choose k : ℝ)⁻¹ ≤ volumeWeight A (cpqrSet A) := by
   have hkn := orthogonalRows_le A hA
   rw [volumeWeight_cpqr_eq_residual_prod A hA, ← choose_prod_eq hkn]
-  refine Finset.prod_le_prod ?_ ?_
+  refine Finset.prod_le_prod₀ ?_ ?_
   · intro t _
     refine div_nonneg ?_ ?_
     · exact Nat.cast_nonneg _

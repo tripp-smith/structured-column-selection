@@ -8,7 +8,8 @@ under orthogonal-row structure (`A Aᵀ = I`) for Simons Workshop Problem 4.1.
 Machine-checked randomized quasi-optimal column selection for the
 orthogonal-row case of Simons Problem 4.1.
 
-The PaperLib toolchain migration is in progress. The compatibility baseline
+The [PaperLib toolchain migration](https://github.com/tripp-smith/structured-column-selection/pull/66)
+is in progress. The compatibility baseline
 at `6e51cdb` has 103 audited milestone theorems and 230 Python tests.
 The migration contract and verification gates are in [RESEARCH.md](RESEARCH.md#paperlib-integration).
 

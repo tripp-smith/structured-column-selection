@@ -3578,7 +3578,7 @@ lemma fixedCodimProd_le_pow {k r t : ℕ} (_hr : 1 ≤ r) (_ht2 : 2 ≤ t) (htk 
   have hprod :
       ∏ i ∈ Icc 1 r, ((k : ℝ) - (t : ℕ) + (i : ℕ)) ≤
         ∏ i ∈ Icc 1 r, ((k : ℝ) + r) := by
-    refine prod_le_prod ?_ ?_
+    refine prod_le_prod₀ ?_ ?_
     · intro i hi
       have hi1 : (1 : ℕ) ≤ i := (mem_Icc.mp hi).1
       have htk' : (t : ℝ) ≤ k := by exact_mod_cast htk
