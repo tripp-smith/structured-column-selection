@@ -1,5 +1,41 @@
 # Research threads
 
+## Least-index PaperLib QR compatibility
+
+The acceptance contract is `milestoneE_exists_paperlibQR_following_cpqr`.
+For a real matrix with orthogonal rows, the theorem must exhibit a
+PaperLib column-pivoted QR with the local pivot at each position, every
+local prefix set, and squared diagonal entries equal to the local pivot
+residuals. The only matrix hypothesis is `OrthogonalRows A`.
+
+The proof uses the trailing energy of the existing Gram–Schmidt
+coordinates, extends the ordered pivots to a permutation, and constructs
+the orthogonal factor from normalized residual directions. The existing
+tie witness still distinguishes unrestricted PaperLib factorizations
+from the particular factorization certified by this contract.
+
+Check the public type, use it to discharge the same-basis hypothesis of
+the existing product theorem, and exercise zero rows, square identity,
+and a rectangular late tie. Run the focused Lean build and the complete
+verifier before recording an exact-head CI receipt.
+
+**PROVED**. The sum of local column residuals vanishes at the complete
+pivot set. Nonnegativity gives zero for each column, and the rank-one
+downdate gives the trailing-energy identity by downward induction. The
+extension of the injective pivot list gives every prefix, while the
+normalized directions give the factors and the greedy comparison. The
+public expected-type suite consumes the previous product theorem with
+these witnesses. The independent exact rational test uses a negative
+first pivot column, a four-way tie at the second pivot, and a nonsorted
+unselected suffix.
+
+To use the bridge, obtain the permutation, factors, and prefix equality
+from `milestoneE_exists_paperlibQR_following_cpqr A hA`. Specialize the
+prefix equality at `k` to supply the same-basis premise of
+`milestoneE_cpqr_residual_prod_eq_paperlib_diag_prod`. The
+[PR verification receipt](https://github.com/tripp-smith/structured-column-selection/pull/74)
+records the exact checked revision and merge checks.
+
 ## PaperLib follow-up verification plan
 
 The follow-up starts from main at `e333f69`. Each component must name its
