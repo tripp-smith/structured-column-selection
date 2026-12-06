@@ -17,6 +17,12 @@ The all-frame CPQR target remains refuted by
 `milestoneE_cpqr_no_joint_polynomial`. The proof and family names
 are in [RESEARCH.md](RESEARCH.md#paperlib-integration).
 
+The randomized extensions cover single-draw and amplified spectral
+tails, inverse-Gram perturbation under full support, and the stopped
+panel law with maximum-volume refinement. A deterministic refinement
+can change the mean least-squares estimator and increase the residual
+past the square-volume guarantee. See [the hybrid audit](RESEARCH.md#stopped-volume-sampling-and-maximum-volume-refinement).
+
 
 This is the working memory for the next agent or human. It records
 what was proved, what was only observed, which proof attempts stalled,

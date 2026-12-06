@@ -796,3 +796,15 @@ open scoped MatrixOrder in
 example {k n : ℕ} (A : Matrix (Fin k) (Fin n) ℝ) (hA : 0 < (A * Aᵀ).det) :
     normalizedRowInvExpectation A ≤ ((n + 1 - k : ℕ) : ℝ) • (A * Aᵀ)⁻¹ :=
   milestoneD_normalizedRowInvExpectation_le A hA
+
+open Classical in
+example {k n m : ℕ} (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A)
+    (hkm : k ≤ m) (hmn : m ≤ n) {δ : ℝ} (hδ : 0 < δ) :
+    let t := ((k : ℝ) * ((n + 1 - k : ℕ) : ℝ)) / δ
+    1 - δ ≤ ∑ H ∈ ((univ : Finset (Fin n)).powersetCard m).filter
+        (fun H => (hybridRefinedSet A H).card = k ∧
+          ∀ y : Fin k → ℝ,
+            vecEnergy y ≤ (t * (1 + (k : ℝ) * ((m - k : ℕ) : ℝ))) *
+              vecEnergy ((selectedCols A (hybridRefinedSet A H))ᵀ *ᵥ y)),
+      reverseEndpointMass A (n - m) univ H :=
+  milestoneD_hybrid_volume_refinement_good_mass A hA hkm hmn hδ

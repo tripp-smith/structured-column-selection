@@ -15,6 +15,13 @@ most `1 + k(n-k)`. An unbounded family with singular subsets witnesses
 the structural class. See [the spectral selection PR](https://github.com/tripp-smith/structured-column-selection/pull/69)
 and [the research ledger](RESEARCH.md#original-spec-obligation-ledger).
 
+The PaperLib draft stack also compares the exact volume laws, gives
+single-draw and amplified singular-value guarantees, extends the
+inverse-Gram and residual results to full-rank frames, and analyzes
+maximum-volume refinement after stopping the reverse sampler at a
+larger panel. The [research contracts](RESEARCH.md#paperlib-integration)
+give the assumptions, sampling laws, and verification commands.
+
 The current reverse-sampling phase supplies an exact rational executable
 sampler alongside the all-real finite kernel theorem. Python/RNG extraction
 into Lean is not claimed. Unconditional inverse-expectation equality is false with

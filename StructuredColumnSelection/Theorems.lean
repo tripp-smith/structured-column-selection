@@ -1560,6 +1560,7 @@ theorem milestoneD_hybridRefinedSet_interpolation {k n : ℕ} (A : Matrix (Fin k
       (∀ i, |c i| ≤ 1) ∧ A.col j = ∑ i : hybridRefinedSet A H, c i • A.col i.1 :=
   hybridRefinedSet_interpolation A hj
 
+open Classical in
 theorem milestoneD_reverse_stopped_panel_good_mass {k n m : ℕ}
     (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A)
     (hkm : k ≤ m) (hmn : m ≤ n) {δ : ℝ} (hδ : 0 < δ) :
@@ -1569,6 +1570,7 @@ theorem milestoneD_reverse_stopped_panel_good_mass {k n m : ℕ}
       reverseEndpointMass A (n - m) univ H :=
   reverse_stopped_panel_good_mass A hA hkm hmn hδ
 
+open Classical in
 theorem milestoneD_hybrid_volume_refinement_good_mass {k n m : ℕ}
     (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A)
     (hkm : k ≤ m) (hmn : m ≤ n) {δ : ℝ} (hδ : 0 < δ) :
@@ -1602,5 +1604,15 @@ theorem milestoneD_hybrid_oneRow_residual_witness :
     (∑ j, a j ^ 2) = 1 ∧ |a 0| < |a 1| ∧ |a 2| < |a 1| ∧
       2 * (∑ j, (a j * best - y j) ^ 2) < ∑ j, (a j * refined - y j) ^ 2 :=
   hybrid_oneRow_residual_witness
+
+open scoped Matrix.Norms.Frobenius in
+theorem milestoneD_exists_approxFrame_colSample {k n c : ℕ} (A : Matrix (Fin k) (Fin n) ℝ)
+    (hA : OrthogonalRows A) (hc : 0 < c) {p : Fin n → ℝ}
+    (hp : ∀ j, 0 < p j) (hsum : ∑ j, p j = 1)
+    {β : ℝ} (hβ : 0 < β)
+    (hlen : ∀ j, β * (∑ i, A i j ^ 2) ≤ p j * ‖A‖ ^ 2) :
+    ∃ idx : Fin c → Fin n, ApproxOrthogonalRows (Matrix.colSampleMatrix A p idx)
+      (‖A‖ ^ 2 / Real.sqrt (β * (c : ℝ))) :=
+  exists_approxFrame_colSample A hA hc hp hsum hβ hlen
 
 end StructuredColumnSelection

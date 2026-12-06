@@ -142,3 +142,4 @@ Public structural theorems may depend only on `propext`,
 #print axioms StructuredColumnSelection.milestoneD_hybrid_full_panel_inverse_energy
 #print axioms StructuredColumnSelection.milestoneD_hybrid_oneRow_bias_witness
 #print axioms StructuredColumnSelection.milestoneD_hybrid_oneRow_residual_witness
+#print axioms StructuredColumnSelection.milestoneD_exists_approxFrame_colSample

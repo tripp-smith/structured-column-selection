@@ -140,7 +140,7 @@ theorem reverse_stopped_volume_good_mass_mono {k n m : ℕ}
       ∑ J ∈ bases, (if J ⊆ H ∧ good J then volumeWeight A J else 0) ≤
         if good H then retainedVolume A H else 0 := by
     by_cases hG : good H
-    · rw [if_pos hG, ← hbasisSum]
+    · rw [ite_eq_left hG, ← hbasisSum]
       refine sum_le_sum fun J _ => ?_
       by_cases hSub : J ⊆ H
       · by_cases hGood : good J
@@ -166,9 +166,6 @@ theorem reverse_stopped_volume_good_mass_mono {k n m : ℕ}
     _ = q⁻¹ * ∑ H ∈ panels, ∑ J ∈ bases,
           (if J ⊆ H ∧ good J then volumeWeight A J else 0) := by
       rw [Finset.sum_comm, sum_congr rfl hcount, Finset.mul_sum, Finset.sum_filter]
-      congr 1
-      refine sum_congr rfl fun J _ => ?_
-      by_cases hG : good J <;> simp [hG]
     _ ≤ q⁻¹ * ∑ H ∈ panels.filter good, retainedVolume A H := by
       rw [Finset.sum_filter]
       exact mul_le_mul_of_nonneg_left (sum_le_sum fun H _ => hupper H) (inv_nonneg.mpr hq.le)
@@ -305,7 +302,7 @@ private theorem basis_transpose_energy_of_invTrace {k n : ℕ}
       show (colsSubmatrix A J hJ).det = 0 from h, zero_pow (by decide)]
   have hcast : selectedColGramCast A J hJ = Bᵀ * B := by
     ext i j
-    simp [selectedColGramCast_apply, B, colsSubmatrix, Matrix.mul_apply]
+    simp [selectedColGramCast_apply, B, SelectedSquare, Matrix.mul_apply]
   have htrace : ((Bᵀ * B)⁻¹).trace ≤ t := by
     rw [← hcast, selectedColGramCast_inv_trace A J hJ hGood.1]
     exact hGood.2
@@ -319,6 +316,7 @@ private theorem basis_transpose_energy_of_invTrace {k n : ℕ}
   exact h.trans ((mul_le_mul_of_nonneg_right htrace (vecEnergy_nonneg _)).trans_eq
     (congrArg (t * ·) (basis_transpose_energy_eq A J hJ y)))
 
+open Classical in
 /-- The stopped panel inherits a lower bound on its squared least singular
 value from the square-volume law. -/
 theorem reverse_stopped_panel_good_mass {k n m : ℕ}
@@ -371,6 +369,7 @@ private theorem reverseEndpointMass_nonneg' {k n : ℕ} (A : Matrix (Fin k) (Fin
   | succ r ih =>
     exact sum_nonneg fun j _ => mul_nonneg (reverseDeleteProb_nonneg A S j) (ih _)
 
+open Classical in
 /-- Sampling a panel and refining by maximum volume has a polynomial
 inverse-energy guarantee on the Gram of the retained square block. -/
 theorem hybrid_volume_refinement_good_mass {k n m : ℕ}
@@ -386,7 +385,10 @@ theorem hybrid_volume_refinement_good_mass {k n m : ℕ}
   classical
   intro t
   have ht : 0 ≤ t := by dsimp only [t]; positivity
-  have h := reverse_stopped_panel_good_mass A hA hkm hmn hδ
+  have h : 1 - δ ≤ ∑ H ∈ ((univ : Finset (Fin n)).powersetCard m).filter
+      (fun H => ∀ y : Fin k → ℝ, vecEnergy y ≤ t * retainedTransposeEnergy A H y),
+      reverseEndpointMass A (n - m) univ H :=
+    reverse_stopped_panel_good_mass A hA hkm hmn hδ
   refine h.trans ?_
   simp only [Finset.sum_filter]
   refine sum_le_sum fun H hH => ?_
@@ -401,7 +403,7 @@ theorem hybrid_volume_refinement_good_mass {k n m : ℕ}
       exact hZero (by simp [reverse_stopped_volume_law A hA hkm hmn, hc, hz])
     have hRank := retained_rank_eq_of_pos A H hvol
     by_cases hg : ∀ y : Fin k → ℝ, vecEnergy y ≤ t * retainedTransposeEnergy A H y
-    · have hCard := (PaperLib.Matrix.card_maxVolCols A H).trans hRank
+    · have hCard : (hybridRefinedSet A H).card = k := (PaperLib.Matrix.card_maxVolCols A H).trans hRank
       have henergy (y : Fin k → ℝ) : vecEnergy y ≤
           (t * (1 + (k : ℝ) * ((m - k : ℕ) : ℝ))) *
             vecEnergy ((selectedCols A (hybridRefinedSet A H))ᵀ *ᵥ y) := by
@@ -412,8 +414,8 @@ theorem hybrid_volume_refinement_good_mass {k n m : ℕ}
               1 + (k : ℝ) * ((m - k : ℕ) : ℝ) := by rw [hCard, hc]
         rw [hcast] at href
         exact (hg y).trans (by simpa only [mul_assoc] using mul_le_mul_of_nonneg_left href ht)
-      simp [hg, hCard, henergy]
-    · simp only [hg, ite_false]
+      rw [ite_eq_left hg, ite_eq_left (And.intro hCard henergy)]
+    · rw [ite_eq_right hg]
       split_ifs <;> first | exact hw | exact le_rfl
 
 /-- Taking the full panel specializes the hybrid to deterministic

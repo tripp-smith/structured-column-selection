@@ -970,7 +970,17 @@ some actual CPQR block satisfies
 `C(n+k+1)^{2d} ‖A_J x‖² < ‖x‖²`. The case `d = 4`, `C = 1` is
 `max(n³, k³, (k(n-k+1))²)² ‖A_J x‖² < ‖x‖²`. This is not a
 polynomial inverse bound for every orthogonal-row matrix.
-Outcomes 1 and 3 remain open.
+This refutes the universal positive statement in Outcome 1.
+
+Status note (PaperLib equal-volume phase, **PROVED**). The static
+class `EqualVolumeBases` equates the absolute determinants of every
+nonsingular maximal minor. On this class
+`milestoneE_cpqr_inverse_energy_le_of_equalVolumeBases` bounds the
+squared inverse energy of the actual CPQR set by `1 + k(n-k)`.
+`milestoneE_equalVolumeRows_with_singular_minor` exhibits frames of
+rank `k` and width `2(k+1)` with a singular maximal minor for
+every `k ≥ 2`. Together with the adverse family this satisfies
+Outcome 3.
 
 Status note (CSSP bridge): `milestoneF_cssp_spectral` and
 `milestoneF_cssp_frobenius` are the SPEC §11 comparison for a supplied
