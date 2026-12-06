@@ -17,7 +17,7 @@ The Cauchy–Binet bridge replaces the local subset reindexing proof with
 a specialization of the upstream theorem. The helper declarations remain
 available for callers of the existing library. The original public milestone
 and its expected-type consumer still use the same signature.
-The substitution removes 49 net lines from the local Lean file.
+The substitution removes 48 net lines from the local Lean file.
 At the pinned revision, `#print axioms Matrix.det_mul_eq_sum_powersetCard_fin`
 reported `propext`, `Classical.choice`, and `Quot.sound`.
 

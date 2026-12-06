@@ -122,8 +122,9 @@ theorem det_mul_cauchyBinet {k n : ℕ}
     (A * B).det =
       ∑ S : { s : Finset (Fin n) // s.card = k },
         (colsSubmatrix A S.1 S.2).det * (rowsSubmatrix B S.1 S.2).det := by
-  simpa only [Set.powersetCard.ofFinEmbEquiv_symm_apply, colsSubmatrix, rowsSubmatrix]
-    using Matrix.det_mul_eq_sum_powersetCard_fin A B
+  rw [Matrix.det_mul_eq_sum_powersetCard_fin]
+  let e : Set.powersetCard (Fin n) k ≃ {S : Finset (Fin n) // S.card = k} := Equiv.refl _
+  exact Fintype.sum_equiv e _ _ fun _ => rfl
 
 /-- Cauchy–Binet indexed by `powersetCard`, with a vacuous `dite` on cardinality. -/
 theorem det_mul_cauchyBinet_powersetCard {k n : ℕ}
