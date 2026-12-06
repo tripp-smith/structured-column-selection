@@ -16,6 +16,15 @@ approximately orthogonal frames, and sampling followed by refinement.
 Outcome 3 requires a bound for `cpqrSet A` on a static class with a
 structured family satisfying the hypotheses.
 
+### Foundation comparison
+
+Replace the finite Cauchy–Binet proof with the pinned PaperLib theorem
+through its ordered-subset specialization. The acceptance contract is
+`milestoneB_cauchyBinet` over any commutative ring with no restrictions
+on the two dimensions. The existing MathlibReady wrapper and downstream
+adjugate identity must still compile. [FOUNDATIONS.md](FOUNDATIONS.md)
+records the other candidate replacements and their statement differences.
+
 ## Original-SPEC obligation ledger
 
 This is the canonical reading of SPEC §16 and §19. A later phase note does
