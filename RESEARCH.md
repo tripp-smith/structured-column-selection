@@ -1,5 +1,33 @@
 # Research threads
 
+## PaperLib follow-up verification plan
+
+The follow-up starts from main at `e333f69`. Each component must name its
+checked claim, retain the original claim if a stronger form remains open,
+and record its verification before the branch is merged.
+
+| Component | Acceptance evidence |
+| --- | --- |
+| Entrywise expectation | Scalar extension preserves the exact weighted adjugate. The determinantal PMF expectation plus the normalized singular-minor contribution equals the full ambient inverse-Gram reference. Check the public types and the support decomposition. |
+| CPQR compatibility | Compare the Gram determinants at the same selected indices. Check the treatment of tied pivots explicitly and retain the least-index obligation if the compatibility theorem assumes agreement of the pivot sets. |
+| Approximate frames | Apply the inverse perturbation estimate to the corrected expectation. Check the full-support reduction and the rank-one obstruction to a vanishing uncorrected error with singular support. |
+| Tails | Check the actual finite sampling law and the threshold on the selected basis. Any CPQR probability statement must give a probability law on its inputs or on additional randomness. Retain the obstruction to a uniform single-draw exponential tail. |
+| Hybrid | Check the stopped kernel, exact reconstruction coefficients, both budget failures, and a strict exchange. Check that the same Lean energy bound accepts any valid interpolation certificate. Exhibit a positive-mass proper panel with arbitrarily small columns. |
+| Foundations | Audit the precise domain and visibility of each candidate. Replace a local proof only when the upstream result preserves the public contract. Run focused Lean checks after any replacement. |
+
+Run the public expected-type checks and axiom audit for each new result.
+Reproduce the existing tail census and exact sanity examples. Run
+`./scripts/verify.sh` on the final branch content and require clean PR CI.
+The separate branch is `codex/phase-paperlib-followup`. The PR receipt records
+the verified head, review limitations, merge SHA, and CI on the merged main.
+
+The user requested parallel proof and audit review. Two SOL reviewers
+handle the pivot and tail theorems, and a Terra reviewer handles the
+declaration inventory. Integration runs the combined verification suite.
+The [follow-up findings](FINDINGS.md#paperlib-follow-up) record the precise
+limitations of tie compatibility, the input-distribution hypothesis, and
+the reduced-panel guarantee.
+
 ## PaperLib integration
 
 The first phase upgrades Lean and mathlib from 4.33 to 4.36 and pins

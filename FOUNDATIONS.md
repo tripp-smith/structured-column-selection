@@ -7,7 +7,7 @@ The local signature and transitive Lean axiom report govern each substitution.
 | --- | --- | --- |
 | `det_mul_cauchyBinet` | `Matrix.det_mul_eq_sum_powersetCard_fin` | Both expand the determinant of a rectangular product over an arbitrary commutative ring. The upstream ordered embedding reduces to the same `Finset.orderEmbOfFin` used on both local factors. Empty and rank-deficient cases keep the original quantifiers. |
 | `volumeWeights_sum_eq_det_mul_transpose` and `volumeWeights_sum_eq_one` | `Matrix.det_transpose_mul_self_eq_sum_volumeSamplingWeight` | The upstream formulation fixes real scalars and sums over subtype-indexed row sets. The local commutative-ring result already specializes the shared Cauchy–Binet theorem and is used by the inverse-Gram development. |
-| `volumeWeightedInvGrams_sum` | `Matrix.sum_trace_adjugate_rowSetSubmatrix` | The upstream identity is scalar and private. The local result retains every entry of the adjugate over a commutative ring. |
+| `volumeWeightedInvGrams_sum` | `Matrix.sum_trace_adjugate_rowSetSubmatrix` | The upstream identity is public but scalar, real-valued, and restricted to positive dimension. The local result retains every entry of the adjugate over a commutative ring, including dimension zero. |
 | `actual_expected_inv_trace_le` | `Matrix.sum_volumeSamplingPMF_mul_frobenius_norm_sq_inv_le` | The upstream statement expresses a normalized PMF for full-rank real matrices of positive rank. Compare it in the volume bridge alongside the local full-support equality and zero-mass singular sets. |
 | `residualEnergy` and greedy pivot lemmas | `Matrix.IsColPivotedQR` | The factorization predicate compares trailing-column energies and permits ties. Local statements concern the actual residual projector, least-index pivot and specific prefixes. A compatibility proof needs a pivot-order hypothesis. |
 | `volumeWeight_cpqr_eq_residual_prod` | `Matrix.IsColPivotedQR.det_gram_colSelect_mul_eq_prod_sq` | The upstream formula uses the diagonal of a supplied QR factorization. A wrapper must first relate that factorization to the repository's selector and its residual energies. |
@@ -20,6 +20,31 @@ and its expected-type consumer still use the same signature.
 The substitution removes 48 net lines from the local Lean file.
 At the pinned revision, `#print axioms Matrix.det_mul_eq_sum_powersetCard_fin`
 reported `propext`, `Classical.choice`, and `Quot.sound`.
+
+### Foundation declaration audit
+
+The existing public declarations and their quantifiers remain intact. The
+following decisions apply individually to the named declarations; grouped
+helpers are retained because they are public even where the bridge no longer
+needs them.
+
+| Local declarations | Decision and reason |
+| --- | --- |
+| `colsSubmatrix`, `rowsSubmatrix`, `colsSubmatrix_eq_selectedSquare` | Retain: these define and relate the local sorted-minor interface. |
+| `det_mul_eq_sum_det_submatrix_mul_prod`, `fiberSum` | Retain: analogous upstream expansion and fiber results are private, not importable public replacements. |
+| `card_image_univ`, `imagePerm`, `imagePerm_spec`, `image_comp_orderEmb` | Retain: public combinatorial helpers with their existing local signatures. |
+| `det_mul_cauchyBinet` | Already delegates to the general-ring upstream Cauchy–Binet theorem. |
+| `det_mul_cauchyBinet_powersetCard`, `cauchyBinet`, `det_mul_eq_zero_of_rank_deficient` | Retain: these expose the local finset-indexed, alias, and rank-deficient interfaces. |
+| `volumeWeight`, `volumeWeight_eq`, `volumeWeight_eq_selectedSquare` | Retain: the local weight is defined for every finset and every commutative ring; the upstream weight is real-valued and subtype-indexed. |
+| `volumeWeights_sum_eq_det_mul_transpose` | Retain: the local theorem holds over any commutative ring, unlike the upstream real-valued identity. |
+| `volumeWeights_sum_eq_one` | Retain: this orthogonal-row specialization follows directly from the more general local identity. |
+| `volumeWeightedInvGram`, `volumeWeightedInvGram_eq`, `complementaryMinor`, `complementaryMinor_eq` | Retain: these define the local all-finset, all-entry algebraic interface. |
+| `submatrix_mul`, `submatrix_mul_transpose`, `selectedGram_submatrix_succAbove` | Retain: these public helpers express the local deleted-row matrix equalities. |
+| `embedSubset`, `embedSubset_card`, `embedSubset_subset`, `embedSubset_mem_powersetCard`, `orderEmb_embedSubset`, `complementaryMinor_embed`, `colsSubmatrix_comp_orderEmb`, `rowsSubmatrix_transpose_comp` | Retain: these public helpers encode sorted subset embedding and minor compatibility. |
+| `det_selectedGram_rowDeleted`, `unembedSubset`, `embed_unembed`, `unembed_embed`, `unembedSubset_card`, `sum_local_minors` | Retain: these public helpers relate the local deleted-row minors and subset reindexing. |
+| `card_extensions`, `sum_nested_minors`, `sum_extensions_const` | Retain: these public identities count and rearrange extensions of local subsets. |
+| `colsSubmatrix_rowDeleted`, `rowsSubmatrix_rowDeleted_transpose`, `det_rowDeleted_cauchyBinet`, `det_rowDeleted_eq_adjugate_minor`, `adjugate_selectedGram_apply` | Retain: these public identities connect deleted-row minors to each adjugate entry. |
+| `volumeWeightedInvGrams_sum_succ_apply`, `volumeWeightedInvGrams_sum_succ`, `volumeWeightedInvGrams_sum_zero`, `volumeWeightedInvGrams_sum`, `inverseGramExpectation` | Retain: the upstream trace theorem does not provide the local matrix equality or its full generality. |
 
 [Upstream determinant source](https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/PaperLib/LinearAlgebra/Determinant/CauchyBinet.lean)
 

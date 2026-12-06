@@ -8,6 +8,11 @@ under orthogonal-row structure (`A Aᵀ = I`) for Simons Workshop Problem 4.1.
 Machine-checked randomized quasi-optimal column selection for the
 orthogonal-row case of Simons Problem 4.1.
 
+The PaperLib follow-up adds an exact rational stopped-panel selector with
+coefficient-certified refinement and separates the true inverse-Gram
+expectation from its singular-support correction. See the
+[application API](APPLICATION.md) and [follow-up verification plan](RESEARCH.md#paperlib-follow-up-verification-plan).
+
 The PaperLib integration has a CI-verified polynomial bound for CPQR
 on orthogonal-row frames whose nonsingular maximal minors have equal
 absolute determinant. The selected block has squared inverse norm at
@@ -15,12 +20,12 @@ most `1 + k(n-k)`. An unbounded family with singular subsets witnesses
 the structural class. See [the spectral selection PR](https://github.com/tripp-smith/structured-column-selection/pull/69)
 and [the research ledger](RESEARCH.md#original-spec-obligation-ledger).
 
-The PaperLib draft stack also compares the exact volume laws, gives
+The original PaperLib integration also compares the exact volume laws, gives
 single-draw and amplified singular-value guarantees, extends the
 inverse-Gram and residual results to full-rank frames, and analyzes
 maximum-volume refinement after stopping the reverse sampler at a
 larger panel. The [research contracts](RESEARCH.md#paperlib-integration)
-give the assumptions and sampling laws. The [final draft PR](https://github.com/tripp-smith/structured-column-selection/pull/72)
+give the assumptions and sampling laws. The [integration PR](https://github.com/tripp-smith/structured-column-selection/pull/72)
 links the full stack and its verification.
 
 The current reverse-sampling phase supplies an exact rational executable

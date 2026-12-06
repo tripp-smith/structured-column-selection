@@ -1,5 +1,39 @@
 # Findings
 
+## PaperLib follow-up
+
+- **PROVED**. The exact DPP inverse-Gram expectation plus the normalized
+  sum of singular-subset adjugates recovers the full ambient inverse-Gram
+  reference. The corrected expectation obeys the Gram-defect perturbation
+  bound. The earlier rank-one witness explains why the correction can stay
+  nonzero at zero Gram defect.
+- **PROVED**. A coefficient bound of one over the retained panel suffices
+  for the squared-energy transfer factor. Global volume maximization is
+  sufficient to obtain such coefficients. The Python hybrid instead
+  verifies the coefficients using exact solves after strict exchanges.
+- **PROVED**. PaperLib's diagonal product equals the local residual
+  product when both choose the same basis. A one-row Parseval frame with
+  equal columns exhibits an exact tie at which a valid PaperLib
+  factorization and the local least-index selector choose different
+  columns. An existence proof for a factorization that follows the local
+  tie rule at every pivot remains open.
+- **PROVED**. Every nonsingular basis of an equal-volume Parseval frame
+  has smallest singular value at least `1 / sqrt(1 + k(n-k))`, so one
+  volume draw has zero failure mass below this threshold. In a finite
+  ensemble of Parseval frames, the failure probability of deterministic
+  CPQR at the same threshold is bounded by the input mass outside the
+  equal-volume class.
+- **PROVED**. A size-two panel of a rank-one Parseval frame of width
+  three can have positive stopped-volume mass with both columns
+  arbitrarily small. Even a coefficient-certified refinement on that
+  panel has no positive deterministic conditioning floor uniform over
+  such frames. The probabilistic conditioning guarantee still applies.
+- The declaration-by-declaration foundations audit found no further
+  PaperLib substitutions that preserve the local interfaces. In particular,
+  the upstream adjugate-trace theorem is public and concerns a scalar
+  real-valued trace. The local theorem retains all matrix entries over a
+  commutative ring.
+
 ## PaperLib comparison
 
 - **PROVED**. For orthogonal rows and equal absolute determinants

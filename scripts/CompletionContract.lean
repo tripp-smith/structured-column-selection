@@ -808,3 +808,107 @@ example {k n m : ℕ} (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A)
               vecEnergy ((selectedCols A (hybridRefinedSet A H))ᵀ *ᵥ y)),
       reverseEndpointMass A (n - m) univ H :=
   milestoneD_hybrid_volume_refinement_good_mass A hA hkm hmn hδ
+
+example {R S : Type*} [CommRing R] [CommRing S]
+    {k n : ℕ} (f : R →+* S) (A : Matrix (Fin k) (Fin n) R)
+    (J : Finset (Fin n)) :
+    (volumeWeightedInvGram A J).map f = volumeWeightedInvGram (A.map f) J :=
+  milestoneD_map_volumeWeightedInvGram f A J
+
+example {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : Aᵀ.rank = k) :
+    (∑ J ∈ (univ : Finset (Fin n)).powersetCard k,
+      (PaperLib.ProbabilityTheory.volumeSamplingPMF A k
+        (by rw [← Matrix.rank_transpose A, hA]) J).toReal • selectedRowInvGram A J) +
+    (∑ J ∈ (univ : Finset (Fin n)).powersetCard k,
+      if volumeWeight A J = 0 then (A * Aᵀ).det⁻¹ • volumeWeightedInvGram A J else 0) =
+    ((n + 1 - k : ℕ) : ℝ) • (A * Aᵀ)⁻¹ :=
+  milestoneD_paperlib_dpp_invGram_add_singular_eq A hA
+
+example {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hr : Aᵀ.rank = k)
+    (hA : (A * Aᵀ).det ≠ 0) {ε : ℝ} (hε : ε < 1)
+    (hclose : ApproxOrthogonalRows A ε) :
+    spectralNorm (normalizedRowInvExpectation A +
+      (∑ J ∈ (univ : Finset (Fin n)).powersetCard k,
+        if volumeWeight A J = 0 then (A * Aᵀ).det⁻¹ • volumeWeightedInvGram A J else 0) -
+      ((n + 1 - k : ℕ) : ℝ) • (1 : Matrix (Fin k) (Fin k) ℝ)) ≤
+        ((n + 1 - k : ℕ) : ℝ) * (ε / (1 - ε)) :=
+  milestoneD_normalizedRowInvExpectation_perturbation_with_defect A hr hA hε hclose
+
+example {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) {H J : Finset (Fin n)} (hJH : J ⊆ H)
+    (hinterp : ∀ j ∈ H, ∃ c : J → ℝ,
+      (∀ i, |c i| ≤ 1) ∧ A.col j = ∑ i : J, c i • A.col i.1)
+    (y : Fin k → ℝ) :
+    retainedTransposeEnergy A H y ≤
+      (1 + (J.card : ℝ) * ((H.card - J.card : ℕ) : ℝ)) *
+        vecEnergy ((selectedCols A J)ᵀ *ᵥ y) :=
+  milestoneD_retainedTransposeEnergy_le_of_interpolation A hJH hinterp y
+
+example (ε : ℝ) (hε : 0 < ε) :
+    ∃ A : Matrix (Fin 1) (Fin 3) ℝ,
+      OrthogonalRows A ∧
+      0 < reverseEndpointMass A 1 univ ({0, 1} : Finset (Fin 3)) ∧
+      ∀ j ∈ ({0, 1} : Finset (Fin 3)), |A 0 j| < ε :=
+  milestoneD_exists_small_positive_stopped_panel ε hε
+
+example {k n : ℕ}
+    {A : Matrix (Fin k) (Fin n) ℝ} {π : Equiv.Perm (Fin n)}
+    {Q : Matrix (Fin k) (Fin k) ℝ} {R : Matrix (Fin k) (Fin n) ℝ}
+    (hQR : A.IsColPivotedQR π Q R) (hkn : k ≤ n) :
+    volumeWeight A (paperlibPivotPrefix hkn π) =
+      ∏ i : Fin k, (R i (Fin.castLE hkn i)) ^ 2 :=
+  milestoneE_paperlibPivotPrefix_volume_eq_prod_sq hQR hkn
+
+example {k n : ℕ}
+    {A : Matrix (Fin k) (Fin n) ℝ} (hA : OrthogonalRows A) {π : Equiv.Perm (Fin n)}
+    {Q : Matrix (Fin k) (Fin k) ℝ} {R : Matrix (Fin k) (Fin n) ℝ}
+    (hQR : A.IsColPivotedQR π Q R)
+    (hprefix : paperlibPivotPrefix (orthogonalRows_le A hA) π = cpqrSet A) :
+    (∏ i : Fin k, residualSq A (cpqrIterate A i) (cpqrChosen A hA i i.isLt)) =
+      ∏ i : Fin k, (R i (Fin.castLE (orthogonalRows_le A hA) i)) ^ 2 :=
+  milestoneE_cpqr_residual_prod_eq_paperlib_diag_prod hA hQR hprefix
+
+example {k n : ℕ} {A : Matrix (Fin k) (Fin n) ℝ}
+    {J : Finset (Fin n)} {j l : Fin n} (hj : cpqrPivot A J = some j)
+    (hl : l ∉ J) (htie : residualSq A J l = residualSq A J j) : j ≤ l :=
+  milestoneE_cpqrPivot_le_of_tie hj hl htie
+
+example :
+    ∃ (A : Matrix (Fin 1) (Fin 2) ℝ) (hA : OrthogonalRows A)
+      (π : Equiv.Perm (Fin 2)) (Q : Matrix (Fin 1) (Fin 1) ℝ)
+      (R : Matrix (Fin 1) (Fin 2) ℝ),
+      A.IsColPivotedQR π Q R ∧
+      residualSq A ∅ 0 = residualSq A ∅ 1 ∧
+      paperlibPivotPrefix (orthogonalRows_le A hA) π ≠ cpqrSet A :=
+  milestoneE_exists_paperlibPivotPrefix_ne_cpqrSet_of_tie
+
+open MeasureTheory in
+example {k n : ℕ} (hk : 1 ≤ k)
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A) (heq : EqualVolumeBases A)
+    (J : Finset (Fin n)) (hJ : J.card = k) (hdet : (colsSubmatrix A J hJ).det ≠ 0) :
+    (Real.sqrt (1 + (k : ℝ) * (n - k : ℕ)))⁻¹ ≤
+      (colsSubmatrix A J hJ).singularValue (k - 1) :=
+  milestoneE_sigmaMin_basis_ge_of_equalVolumeBases hk A hA heq J hJ hdet
+
+open MeasureTheory in
+example {k n : ℕ} (hk : 1 ≤ k)
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A) (heq : EqualVolumeBases A) :
+    let hdet : 0 < (Aᵀᵀ * Aᵀ).det := by
+      rw [Matrix.transpose_transpose, show A * Aᵀ = 1 from hA, Matrix.det_one]
+      exact zero_lt_one
+    (Aᵀ.volumeSamplingPMF hdet).toMeasure.real
+      {S | (Aᵀ.rowSetSubmatrix S).singularValue (k - 1) <
+        (Real.sqrt (1 + (k : ℝ) * (n - k : ℕ)))⁻¹} = 0 :=
+  milestoneD_sigmaMin_volume_bad_mass_eq_zero_of_equalVolumeBases hk A hA heq
+
+open MeasureTheory in
+example {k n : ℕ} (hk : 1 ≤ k)
+    {Ω : Type*} [Fintype Ω] [MeasurableSpace Ω] [MeasurableSingletonClass Ω] (p : PMF Ω)
+    (A : Ω → Matrix (Fin k) (Fin n) ℝ) (hA : ∀ ω, OrthogonalRows (A ω)) :
+    let score (ω : Ω) :=
+      (colsSubmatrix (A ω) (cpqrSet (A ω)) (cpqrSet_card_eq _ (hA ω))).singularValue (k - 1)
+    (p.map score).toMeasure.real (Set.Iio (Real.sqrt (1 + (k : ℝ) * (n - k : ℕ)))⁻¹) ≤
+      p.toMeasure.real {ω | ¬ EqualVolumeBases (A ω)} :=
+  milestoneE_sigmaMin_cpqr_bad_mass_le_non_equalVolumeBases hk p A hA

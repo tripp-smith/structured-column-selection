@@ -1,3 +1,5 @@
+import StructuredColumnSelection.Probability.StructuredTails
+import StructuredColumnSelection.PaperLibBridge.PivotCompatibility
 import StructuredColumnSelection.Hybrid.VolumeQRCP
 import StructuredColumnSelection.ApproxFrame.VolumeSampling
 import StructuredColumnSelection.Probability.SigmaMinTail
@@ -1614,5 +1616,109 @@ theorem milestoneD_exists_approxFrame_colSample {k n c : ℕ} (A : Matrix (Fin k
     ∃ idx : Fin c → Fin n, ApproxOrthogonalRows (Matrix.colSampleMatrix A p idx)
       (‖A‖ ^ 2 / Real.sqrt (β * (c : ℝ))) :=
   exists_approxFrame_colSample A hA hc hp hsum hβ hlen
+
+theorem milestoneD_map_volumeWeightedInvGram {R S : Type*} [CommRing R] [CommRing S]
+    {k n : ℕ} (f : R →+* S) (A : Matrix (Fin k) (Fin n) R)
+    (J : Finset (Fin n)) :
+    (volumeWeightedInvGram A J).map f = volumeWeightedInvGram (A.map f) J :=
+  map_volumeWeightedInvGram f A J
+
+theorem milestoneD_paperlib_dpp_invGram_add_singular_eq {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : Aᵀ.rank = k) :
+    (∑ J ∈ (univ : Finset (Fin n)).powersetCard k,
+      (PaperLib.ProbabilityTheory.volumeSamplingPMF A k
+        (by rw [← Matrix.rank_transpose A, hA]) J).toReal • selectedRowInvGram A J) +
+    (∑ J ∈ (univ : Finset (Fin n)).powersetCard k,
+      if volumeWeight A J = 0 then (A * Aᵀ).det⁻¹ • volumeWeightedInvGram A J else 0) =
+    ((n + 1 - k : ℕ) : ℝ) • (A * Aᵀ)⁻¹ :=
+  paperlib_dpp_invGram_add_singular_eq A hA
+
+theorem milestoneD_normalizedRowInvExpectation_perturbation_with_defect {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hr : Aᵀ.rank = k)
+    (hA : (A * Aᵀ).det ≠ 0) {ε : ℝ} (hε : ε < 1)
+    (hclose : ApproxOrthogonalRows A ε) :
+    spectralNorm (normalizedRowInvExpectation A +
+      (∑ J ∈ (univ : Finset (Fin n)).powersetCard k,
+        if volumeWeight A J = 0 then (A * Aᵀ).det⁻¹ • volumeWeightedInvGram A J else 0) -
+      ((n + 1 - k : ℕ) : ℝ) • (1 : Matrix (Fin k) (Fin k) ℝ)) ≤
+        ((n + 1 - k : ℕ) : ℝ) * (ε / (1 - ε)) :=
+  normalizedRowInvExpectation_perturbation_with_defect A hr hA hε hclose
+
+theorem milestoneD_retainedTransposeEnergy_le_of_interpolation {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) {H J : Finset (Fin n)} (hJH : J ⊆ H)
+    (hinterp : ∀ j ∈ H, ∃ c : J → ℝ,
+      (∀ i, |c i| ≤ 1) ∧ A.col j = ∑ i : J, c i • A.col i.1)
+    (y : Fin k → ℝ) :
+    retainedTransposeEnergy A H y ≤
+      (1 + (J.card : ℝ) * ((H.card - J.card : ℕ) : ℝ)) *
+        vecEnergy ((selectedCols A J)ᵀ *ᵥ y) :=
+  retainedTransposeEnergy_le_of_interpolation A hJH hinterp y
+
+theorem milestoneD_exists_small_positive_stopped_panel (ε : ℝ) (hε : 0 < ε) :
+    ∃ A : Matrix (Fin 1) (Fin 3) ℝ,
+      OrthogonalRows A ∧
+      0 < reverseEndpointMass A 1 univ ({0, 1} : Finset (Fin 3)) ∧
+      ∀ j ∈ ({0, 1} : Finset (Fin 3)), |A 0 j| < ε :=
+  exists_small_positive_stopped_panel ε hε
+
+theorem milestoneE_paperlibPivotPrefix_volume_eq_prod_sq {k n : ℕ}
+    {A : Matrix (Fin k) (Fin n) ℝ} {π : Equiv.Perm (Fin n)}
+    {Q : Matrix (Fin k) (Fin k) ℝ} {R : Matrix (Fin k) (Fin n) ℝ}
+    (hQR : A.IsColPivotedQR π Q R) (hkn : k ≤ n) :
+    volumeWeight A (paperlibPivotPrefix hkn π) =
+      ∏ i : Fin k, (R i (Fin.castLE hkn i)) ^ 2 :=
+  paperlibPivotPrefix_volume_eq_prod_sq hQR hkn
+
+theorem milestoneE_cpqr_residual_prod_eq_paperlib_diag_prod {k n : ℕ}
+    {A : Matrix (Fin k) (Fin n) ℝ} (hA : OrthogonalRows A) {π : Equiv.Perm (Fin n)}
+    {Q : Matrix (Fin k) (Fin k) ℝ} {R : Matrix (Fin k) (Fin n) ℝ}
+    (hQR : A.IsColPivotedQR π Q R)
+    (hprefix : paperlibPivotPrefix (orthogonalRows_le A hA) π = cpqrSet A) :
+    (∏ i : Fin k, residualSq A (cpqrIterate A i) (cpqrChosen A hA i i.isLt)) =
+      ∏ i : Fin k, (R i (Fin.castLE (orthogonalRows_le A hA) i)) ^ 2 :=
+  cpqr_residual_prod_eq_paperlib_diag_prod hA hQR hprefix
+
+theorem milestoneE_cpqrPivot_le_of_tie {k n : ℕ} {A : Matrix (Fin k) (Fin n) ℝ}
+    {J : Finset (Fin n)} {j l : Fin n} (hj : cpqrPivot A J = some j)
+    (hl : l ∉ J) (htie : residualSq A J l = residualSq A J j) : j ≤ l :=
+  cpqrPivot_le_of_tie hj hl htie
+
+theorem milestoneE_exists_paperlibPivotPrefix_ne_cpqrSet_of_tie :
+    ∃ (A : Matrix (Fin 1) (Fin 2) ℝ) (hA : OrthogonalRows A)
+      (π : Equiv.Perm (Fin 2)) (Q : Matrix (Fin 1) (Fin 1) ℝ)
+      (R : Matrix (Fin 1) (Fin 2) ℝ),
+      A.IsColPivotedQR π Q R ∧
+      residualSq A ∅ 0 = residualSq A ∅ 1 ∧
+      paperlibPivotPrefix (orthogonalRows_le A hA) π ≠ cpqrSet A :=
+  exists_paperlibPivotPrefix_ne_cpqrSet_of_tie
+
+open MeasureTheory in
+theorem milestoneE_sigmaMin_basis_ge_of_equalVolumeBases {k n : ℕ} (hk : 1 ≤ k)
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A) (heq : EqualVolumeBases A)
+    (J : Finset (Fin n)) (hJ : J.card = k) (hdet : (colsSubmatrix A J hJ).det ≠ 0) :
+    (Real.sqrt (1 + (k : ℝ) * (n - k : ℕ)))⁻¹ ≤
+      (colsSubmatrix A J hJ).singularValue (k - 1) :=
+  sigmaMin_basis_ge_of_equalVolumeBases hk A hA heq J hJ hdet
+
+open MeasureTheory in
+theorem milestoneD_sigmaMin_volume_bad_mass_eq_zero_of_equalVolumeBases {k n : ℕ} (hk : 1 ≤ k)
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A) (heq : EqualVolumeBases A) :
+    let hdet : 0 < (Aᵀᵀ * Aᵀ).det := by
+      rw [Matrix.transpose_transpose, show A * Aᵀ = 1 from hA, Matrix.det_one]
+      exact zero_lt_one
+    (Aᵀ.volumeSamplingPMF hdet).toMeasure.real
+      {S | (Aᵀ.rowSetSubmatrix S).singularValue (k - 1) <
+        (Real.sqrt (1 + (k : ℝ) * (n - k : ℕ)))⁻¹} = 0 :=
+  sigmaMin_volume_bad_mass_eq_zero_of_equalVolumeBases hk A hA heq
+
+open MeasureTheory in
+theorem milestoneE_sigmaMin_cpqr_bad_mass_le_non_equalVolumeBases {k n : ℕ} (hk : 1 ≤ k)
+    {Ω : Type*} [Fintype Ω] [MeasurableSpace Ω] [MeasurableSingletonClass Ω] (p : PMF Ω)
+    (A : Ω → Matrix (Fin k) (Fin n) ℝ) (hA : ∀ ω, OrthogonalRows (A ω)) :
+    let score (ω : Ω) :=
+      (colsSubmatrix (A ω) (cpqrSet (A ω)) (cpqrSet_card_eq _ (hA ω))).singularValue (k - 1)
+    (p.map score).toMeasure.real (Set.Iio (Real.sqrt (1 + (k : ℝ) * (n - k : ℕ)))⁻¹) ≤
+      p.toMeasure.real {ω | ¬ EqualVolumeBases (A ω)} :=
+  sigmaMin_cpqr_bad_mass_le_non_equalVolumeBases hk p A hA
 
 end StructuredColumnSelection

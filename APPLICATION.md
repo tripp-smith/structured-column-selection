@@ -1,5 +1,27 @@
 # Application layer status
 
+Use `structselect.hybrid_volume_sample` on exact rational Parseval rows.
+The default panel width is `min(n, k * ceil(log2(k + 1)))`. The function
+also accepts an explicit `panel_size` between rank and width. It stops
+reverse sampling at that width, chooses a least-index greedy basis, and
+swaps in a column when one of its exact interpolation coefficients has
+magnitude greater than one. A successful result contains sorted basis
+indices, panel evidence, the number of swaps, and coefficients for every
+nonbasis panel column. Basis columns have the implied identity coefficients.
+
+`max_proposals` and `max_swaps` apply to the sampling and refinement stages.
+A result with either exhaustion status has no selected basis. Sampling
+exhaustion also leaves the panel indices unavailable. The exact coefficients
+certify the bound on the retained panel. A strict exchange increases volume,
+so a basis cannot recur. The swap budget is an execution limit. The
+implementation makes no polynomial swap-count or rational bit-cost claim.
+
+The original `volume_sample` still targets square selections. On positive-rank
+square panels the hybrid calls the same deletion implementation as that API.
+Python uses seeded randomness and exact rational arithmetic. See
+`tests/test_hybrid.py` for the independent deletion-ratio and reconstruction
+checks.
+
 The PaperLib comparison includes three reproducible checks.
 
 - `python3 experiments/sigma_min_tail.py` runs the tail census

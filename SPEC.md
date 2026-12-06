@@ -1,5 +1,10 @@
 ## 1. Project objective
 
+The [PaperLib follow-up](RESEARCH.md#paperlib-follow-up-verification-plan)
+records the contracts and verification for the additional bridges and
+the executable stopped-panel refinement. Its proved statements and
+counterexamples are listed in [Findings](FINDINGS.md#paperlib-follow-up).
+
 Simons Workshop Problem 4.1 asks for structural or problem-dependent assumptions on a matrix (A) under which an efficient greedy or randomized column-selection algorithm has quasi-optimal CSSP or RRQR guarantees. The workshop defines CSSP quasi-optimality by
 
 [

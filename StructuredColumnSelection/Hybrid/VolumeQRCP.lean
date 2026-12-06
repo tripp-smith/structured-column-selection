@@ -200,18 +200,20 @@ def retainedTransposeEnergy {k n : ℕ} (A : Matrix (Fin k) (Fin n) ℝ)
     (H : Finset (Fin n)) (y : Fin k → ℝ) : ℝ :=
   ∑ j ∈ H, (y ⬝ᵥ A.col j) ^ 2
 
-theorem hybridRefinedSet_transpose_energy {k n : ℕ} (A : Matrix (Fin k) (Fin n) ℝ)
-    (H : Finset (Fin n)) (y : Fin k → ℝ) :
+/-- Any coefficient certificate transfers the panel energy bound. A local
+exchange algorithm can supply this certificate without global maximization. -/
+theorem retainedTransposeEnergy_le_of_interpolation {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) {H J : Finset (Fin n)} (hJH : J ⊆ H)
+    (hinterp : ∀ j ∈ H, ∃ c : J → ℝ,
+      (∀ i, |c i| ≤ 1) ∧ A.col j = ∑ i : J, c i • A.col i.1)
+    (y : Fin k → ℝ) :
     retainedTransposeEnergy A H y ≤
-      (1 + ((hybridRefinedSet A H).card : ℝ) *
-        ((H.card - (hybridRefinedSet A H).card : ℕ) : ℝ)) *
-        vecEnergy ((selectedCols A (hybridRefinedSet A H))ᵀ *ᵥ y) := by
+      (1 + (J.card : ℝ) * ((H.card - J.card : ℕ) : ℝ)) *
+        vecEnergy ((selectedCols A J)ᵀ *ᵥ y) := by
   classical
-  let J := hybridRefinedSet A H
   let e := J.orderIsoOfFin rfl
   let v := (selectedCols A J)ᵀ *ᵥ y
   let f := fun j => y ⬝ᵥ A.col j
-  have hJH : J ⊆ H := hybridRefinedSet_subset A H
   have hentry (i : Fin J.card) : f (e i) = v i := by
     change y ⬝ᵥ A.col (e i) = ((selectedCols A J)ᵀ *ᵥ y) i
     simp only [mulVec, selectedCols, Matrix.transpose_apply, Matrix.submatrix_apply, Matrix.col,
@@ -226,7 +228,7 @@ theorem hybridRefinedSet_transpose_energy {k n : ℕ} (A : Matrix (Fin k) (Fin n
         unfold vecEnergy
         exact sum_congr rfl fun i _ => congrArg (· ^ 2) (hentry i)
   have hbound (j : Fin n) (hj : j ∈ H) : f j ^ 2 ≤ (J.card : ℝ) * vecEnergy v := by
-    obtain ⟨c, hc, hcomb⟩ := hybridRefinedSet_interpolation A hj
+    obtain ⟨c, hc, hcomb⟩ := hinterp j hj
     let w : Fin J.card → ℝ := fun i => c (e i)
     have hf : f j = w ⬝ᵥ v := by
       change y ⬝ᵥ A.col j = _
@@ -255,6 +257,15 @@ theorem hybridRefinedSet_transpose_energy {k n : ℕ} (A : Matrix (Fin k) (Fin n
   change ∑ j ∈ H, f j ^ 2 ≤ (1 + (J.card : ℝ) * ((H.card - J.card : ℕ) : ℝ)) * vecEnergy v
   rw [← sum_sdiff hJH, hcore]
   linarith
+
+theorem hybridRefinedSet_transpose_energy {k n : ℕ} (A : Matrix (Fin k) (Fin n) ℝ)
+    (H : Finset (Fin n)) (y : Fin k → ℝ) :
+    retainedTransposeEnergy A H y ≤
+      (1 + ((hybridRefinedSet A H).card : ℝ) *
+        ((H.card - (hybridRefinedSet A H).card : ℕ) : ℝ)) *
+        vecEnergy ((selectedCols A (hybridRefinedSet A H))ᵀ *ᵥ y) :=
+  retainedTransposeEnergy_le_of_interpolation A (hybridRefinedSet_subset A H)
+    (fun _ hj => hybridRefinedSet_interpolation A hj) y
 
 /-- A certified lower bound for the sampled panel transfers to its
 maximum-volume refinement with an explicit loss in squared energy. -/
@@ -459,5 +470,52 @@ theorem hybrid_oneRow_residual_witness :
     (∑ j, a j ^ 2) = 1 ∧ |a 0| < |a 1| ∧ |a 2| < |a 1| ∧
       2 * (∑ j, (a j * best - y j) ^ 2) < ∑ j, (a j * refined - y j) ^ 2 := by
   norm_num [Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
+
+/-- A proper oversampled panel can have positive mass while every column
+in it is arbitrarily small, even when the full frame is Parseval. -/
+theorem exists_small_positive_stopped_panel (ε : ℝ) (hε : 0 < ε) :
+    ∃ A : Matrix (Fin 1) (Fin 3) ℝ,
+      OrthogonalRows A ∧
+      0 < reverseEndpointMass A 1 univ ({0, 1} : Finset (Fin 3)) ∧
+      ∀ j ∈ ({0, 1} : Finset (Fin 3)), |A 0 j| < ε := by
+  let t := ε / 4
+  let d := 1 + 2 * t ^ 2
+  let s := 2 * t / d
+  let c := (1 - 2 * t ^ 2) / d
+  let A : Matrix (Fin 1) (Fin 3) ℝ := fun _ j => ![s, s, c] j
+  have hd : 0 < d := by dsimp [d]; positivity
+  have hs : 0 < s := by dsimp [s, t]; positivity
+  have hA : OrthogonalRows A := by
+    change A * Aᵀ = 1
+    apply Matrix.ext
+    intro i j
+    fin_cases i
+    fin_cases j
+    rw [Matrix.mul_apply, Fin.sum_univ_three]
+    change s * s + s * s + c * c = 1
+    dsimp only [s, c]
+    field_simp [hd.ne']
+    dsimp [d]
+    ring
+  refine ⟨A, hA, ?_, ?_⟩
+  · have hvol : retainedVolume A ({0, 1} : Finset (Fin 3)) = s * s + s * s := by
+      rw [retainedVolume_eq_det_gram, Matrix.det_unique]
+      norm_num [retainedGram, A]
+    have h := reverse_stopped_volume_law (m := 2) A hA (by decide) (by decide) {0, 1}
+    change reverseEndpointMass A 1 univ _ = _ at h
+    rw [h]
+    have hcard : ({0, 1} : Finset (Fin 3)).card = 2 := by decide
+    simp only [hcard, ite_true, hvol]
+    rw [stoppedVolumeFactor_eq_inv_choose (by decide : 1 ≤ 2)]
+    norm_num
+    positivity
+  · intro j hj
+    have hlt : s < ε := by
+      dsimp [s]
+      rw [div_lt_iff₀ hd]
+      have hn : 0 ≤ ε * (2 * t ^ 2) := by positivity
+      dsimp [d, t] at *
+      nlinarith
+    fin_cases j <;> simp_all [A, abs_of_pos hs]
 
 end StructuredColumnSelection

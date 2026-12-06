@@ -4,6 +4,7 @@ import StructuredColumnSelection.CSSPBridge
 import Mathlib.Analysis.Matrix.Order
 import PaperLib.NumericalAnalysis.LinearAlgebra.ColumnSamplingSVD
 import StructuredColumnSelection.Probability.SigmaMinTail
+import StructuredColumnSelection.PaperLibBridge.VolumeExpectation
 import PaperLib.Probability.PointProcess.DeterminantalPointProcess.VolumeSampling
 
 namespace StructuredColumnSelection
@@ -89,6 +90,45 @@ theorem normalizedRowInvExpectation_eq_of_fullSupport {k n : ℕ}
 
 end MatrixOrder
 
+/-- Scalar extension commutes with each exact weighted adjugate entry, even
+when the selected Gram is singular. -/
+theorem map_volumeWeightedInvGram {R S : Type*} [CommRing R] [CommRing S]
+    {k n : ℕ} (f : R →+* S) (A : Matrix (Fin k) (Fin n) R)
+    (J : Finset (Fin n)) :
+    (volumeWeightedInvGram A J).map f = volumeWeightedInvGram (A.map f) J := by
+  by_cases hJ : J.card = k
+  · rw [volumeWeightedInvGram_eq A hJ, volumeWeightedInvGram_eq (A.map f) hJ]
+    change f.mapMatrix _ = _
+    rw [f.map_adjugate]
+    congr 1
+    exact Matrix.map_mul
+  · simp [volumeWeightedInvGram, hJ]
+
+/-- The missing part of the entrywise DPP inverse-Gram expectation is exactly
+the normalized sum of adjugates of the singular selected Grams. -/
+theorem paperlib_dpp_invGram_add_singular_eq {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : Aᵀ.rank = k) :
+    (∑ J ∈ (univ : Finset (Fin n)).powersetCard k,
+      (PaperLib.ProbabilityTheory.volumeSamplingPMF A k
+        (by rw [← Matrix.rank_transpose A, hA]) J).toReal • selectedRowInvGram A J) +
+    (∑ J ∈ (univ : Finset (Fin n)).powersetCard k,
+      if volumeWeight A J = 0 then (A * Aᵀ).det⁻¹ • volumeWeightedInvGram A J else 0) =
+    ((n + 1 - k : ℕ) : ℝ) • (A * Aᵀ)⁻¹ := by
+  classical
+  rw [← Finset.sum_add_distrib]
+  calc
+    _ = ∑ J ∈ (univ : Finset (Fin n)).powersetCard k,
+          (A * Aᵀ).det⁻¹ • volumeWeightedInvGram A J := by
+      refine Finset.sum_congr rfl fun J hJ => ?_
+      rw [paperlib_dpp_volume_mass A hA J]
+      by_cases hw : volumeWeight A J = 0
+      · simp [hw]
+      · rw [ite_eq_right hw, add_zero, div_eq_inv_mul, ← smul_smul,
+          rowInvTerm_eq_weightedAdjugate A (mem_powersetCard.mp hJ).2 hw]
+    _ = _ := by
+      rw [← smul_sum, volumeWeightedInvGrams_sum, smul_comm (A * Aᵀ).det⁻¹,
+        Matrix.inv_def, Ring.inverse_eq_inv]
+
 section Spectral
 open scoped Matrix.Norms.L2Operator
 
@@ -137,6 +177,26 @@ theorem normalizedRowInvExpectation_perturbation_of_fullSupport {k n : ℕ}
       ((n + 1 - k : ℕ) : ℝ) • (1 : Matrix (Fin k) (Fin k) ℝ)) ≤
         ((n + 1 - k : ℕ) : ℝ) * (ε / (1 - ε)) := by
   rw [normalizedRowInvExpectation_eq_of_fullSupport A hfull, ← smul_sub]
+  unfold spectralNorm
+  rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg _)]
+  exact mul_le_mul_of_nonneg_left (inverseGram_perturbation _ hA hε hclose)
+    (Nat.cast_nonneg _)
+
+/-- Adding the singular-support correction recovers an expectation whose
+distance from the Parseval reference is controlled by the Gram defect. -/
+theorem normalizedRowInvExpectation_perturbation_with_defect {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hr : Aᵀ.rank = k)
+    (hA : (A * Aᵀ).det ≠ 0) {ε : ℝ} (hε : ε < 1)
+    (hclose : ApproxOrthogonalRows A ε) :
+    spectralNorm (normalizedRowInvExpectation A +
+      (∑ J ∈ (univ : Finset (Fin n)).powersetCard k,
+        if volumeWeight A J = 0 then (A * Aᵀ).det⁻¹ • volumeWeightedInvGram A J else 0) -
+      ((n + 1 - k : ℕ) : ℝ) • (1 : Matrix (Fin k) (Fin k) ℝ)) ≤
+        ((n + 1 - k : ℕ) : ℝ) * (ε / (1 - ε)) := by
+  have h := paperlib_dpp_invGram_add_singular_eq A hr
+  simp_rw [paperlib_dpp_volume_mass A hr] at h
+  change normalizedRowInvExpectation A + _ = _ at h
+  rw [h, ← smul_sub]
   unfold spectralNorm
   rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg _)]
   exact mul_le_mul_of_nonneg_left (inverseGram_perturbation _ hA hε hclose)
