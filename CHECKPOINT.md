@@ -68,7 +68,8 @@ Engineering playbook: `autonomous-implementation.md` (now on `main`).
 | Milestone E Path 2 adverse ladder | **NUMERICALLY OBSERVED** (polynomial-looking through `k=8`; no superpoly family) | `structselect/adverse.py`, `experiments/cpqr_adverse_ladder_seed20260816.json` |
 | Milestone E §9 certificate automation | **SHIPPED** (does not close E) | `structselect/certify.py`; re-certifies `frame38` |
 | Milestone E outcome 2 adverse family | **PROVED** | `milestoneE_wide_adverse_family`, `milestoneE_cpqr_no_joint_polynomial`, `milestoneE_cpqr_named_polynomial_obstruction` |
-| Milestone E outcomes 1 and 3 | **OPEN** | no polynomial bound for every orthogonal-row matrix, and no static class beside outcome 2 |
+| Milestone E obstruction to outcome 1 | **PROVED** | `milestoneE_cpqr_no_joint_polynomial` refutes the universal CPQR bound |
+| Milestone E outcome 3 static class | **PROVED** | `milestoneE_cpqr_inverse_energy_le_of_equalVolumeBases`, `milestoneE_equalVolumeRows_with_singular_minor`, and the outcome 2 adverse family |
 | Milestone F CSSP bridge | **PROVED** | `milestoneF_cssp_spectral`, `milestoneF_cssp_frobenius` |
 | Wide-family leverage escape | **PROVED** (does not close outcome 3) | `milestoneE_wide_leverage_escape` |
 | Append inverse-trace increment | **PROVED** (does not close outcome 3) | `milestoneE_append_inv_trace_increment` |

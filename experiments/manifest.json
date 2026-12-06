@@ -126,6 +126,17 @@
       "any_above_named_poly": false,
       "any_r_gt_1": false,
       "closes_milestone_e": false
+    },
+    {
+      "path": "experiments/sigma_min_tail_seed20261206.json",
+      "kind": "census",
+      "evidence": "numeric",
+      "container": "object",
+      "provenance": "recorded_revision",
+      "seed": 20261206,
+      "revision": "33accf1cf7d91ae2d0c9c98323bb79071b3604a7",
+      "generator": "python3 experiments/sigma_min_tail.py",
+      "closes_milestone_e": false
     }
   ]
 }

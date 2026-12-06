@@ -1,0 +1,211 @@
+{
+  "exact_one_row": [
+    {
+      "singular_value_cutoff_inclusive": "3/5",
+      "failure_mass": "9/25"
+    },
+    {
+      "singular_value_cutoff_inclusive": "7/25",
+      "failure_mass": "49/625"
+    },
+    {
+      "singular_value_cutoff_inclusive": "15/113",
+      "failure_mass": "225/12769"
+    },
+    {
+      "singular_value_cutoff_inclusive": "31/481",
+      "failure_mass": "961/231361"
+    },
+    {
+      "singular_value_cutoff_inclusive": "63/1985",
+      "failure_mass": "3969/3940225"
+    }
+  ],
+  "empirical": {
+    "claim": "NUMERICALLY OBSERVED",
+    "law": "Independent square volume draws, retaining the largest smallest singular value",
+    "frame": "Transpose of the thin QR factor of a seeded standard-normal matrix",
+    "shape": [
+      4,
+      14
+    ],
+    "seed": 20261206,
+    "repetitions": 20000,
+    "numpy": "2.0.2",
+    "fit_rule": "Fit log frequency against log threshold using counts from 20 to repetitions/2",
+    "samples": [
+      {
+        "independent_draws": 1,
+        "points": [
+          {
+            "threshold": 0.04,
+            "failure_count": 61,
+            "failure_frequency": 0.00305,
+            "enumerated_failure_mass": 0.0030563712195898476
+          },
+          {
+            "threshold": 0.06,
+            "failure_count": 199,
+            "failure_frequency": 0.00995,
+            "enumerated_failure_mass": 0.009560192735306002
+          },
+          {
+            "threshold": 0.09,
+            "failure_count": 693,
+            "failure_frequency": 0.03465,
+            "enumerated_failure_mass": 0.035473392290150674
+          },
+          {
+            "threshold": 0.135,
+            "failure_count": 2236,
+            "failure_frequency": 0.1118,
+            "enumerated_failure_mass": 0.11122479723676931
+          },
+          {
+            "threshold": 0.2,
+            "failure_count": 5424,
+            "failure_frequency": 0.2712,
+            "enumerated_failure_mass": 0.27182501372607176
+          },
+          {
+            "threshold": 0.3,
+            "failure_count": 12538,
+            "failure_frequency": 0.6269,
+            "enumerated_failure_mass": 0.6267810582922081
+          }
+        ],
+        "fit_point_count": 5,
+        "empirical_exponent": 2.8284715245451233
+      },
+      {
+        "independent_draws": 2,
+        "points": [
+          {
+            "threshold": 0.04,
+            "failure_count": 1,
+            "failure_frequency": 5e-05,
+            "enumerated_failure_mass": 9.341405031937132e-06
+          },
+          {
+            "threshold": 0.06,
+            "failure_count": 1,
+            "failure_frequency": 5e-05,
+            "enumerated_failure_mass": 9.139728513619766e-05
+          },
+          {
+            "threshold": 0.09,
+            "failure_count": 22,
+            "failure_frequency": 0.0011,
+            "enumerated_failure_mass": 0.0012583615605709212
+          },
+          {
+            "threshold": 0.135,
+            "failure_count": 243,
+            "failure_frequency": 0.01215,
+            "enumerated_failure_mass": 0.012370955520360447
+          },
+          {
+            "threshold": 0.2,
+            "failure_count": 1461,
+            "failure_frequency": 0.07305,
+            "enumerated_failure_mass": 0.0738888380871791
+          },
+          {
+            "threshold": 0.3,
+            "failure_count": 7838,
+            "failure_frequency": 0.3919,
+            "enumerated_failure_mass": 0.39285449503390035
+          }
+        ],
+        "fit_point_count": 4,
+        "empirical_exponent": 4.849790840430898
+      },
+      {
+        "independent_draws": 4,
+        "points": [
+          {
+            "threshold": 0.04,
+            "failure_count": 0,
+            "failure_frequency": 0.0,
+            "enumerated_failure_mass": 8.726184797070038e-11
+          },
+          {
+            "threshold": 0.06,
+            "failure_count": 0,
+            "failure_frequency": 0.0,
+            "enumerated_failure_mass": 8.353463730267418e-09
+          },
+          {
+            "threshold": 0.09,
+            "failure_count": 0,
+            "failure_frequency": 0.0,
+            "enumerated_failure_mass": 1.5834738171224843e-06
+          },
+          {
+            "threshold": 0.135,
+            "failure_count": 4,
+            "failure_frequency": 0.0002,
+            "enumerated_failure_mass": 0.0001530405404867366
+          },
+          {
+            "threshold": 0.2,
+            "failure_count": 105,
+            "failure_frequency": 0.00525,
+            "enumerated_failure_mass": 0.005459560393873369
+          },
+          {
+            "threshold": 0.3,
+            "failure_count": 3088,
+            "failure_frequency": 0.1544,
+            "enumerated_failure_mass": 0.15433465426834084
+          }
+        ],
+        "fit_point_count": 2,
+        "empirical_exponent": 8.339357674360297
+      },
+      {
+        "independent_draws": 8,
+        "points": [
+          {
+            "threshold": 0.04,
+            "failure_count": 0,
+            "failure_frequency": 0.0,
+            "enumerated_failure_mass": 7.614630111261626e-21
+          },
+          {
+            "threshold": 0.06,
+            "failure_count": 0,
+            "failure_frequency": 0.0,
+            "enumerated_failure_mass": 6.978035629289325e-17
+          },
+          {
+            "threshold": 0.09,
+            "failure_count": 0,
+            "failure_frequency": 0.0,
+            "enumerated_failure_mass": 2.507389329512451e-12
+          },
+          {
+            "threshold": 0.135,
+            "failure_count": 0,
+            "failure_frequency": 0.0,
+            "enumerated_failure_mass": 2.3421407032472466e-08
+          },
+          {
+            "threshold": 0.2,
+            "failure_count": 0,
+            "failure_frequency": 0.0,
+            "enumerated_failure_mass": 2.9806799694350737e-05
+          },
+          {
+            "threshold": 0.3,
+            "failure_count": 498,
+            "failure_frequency": 0.0249,
+            "enumerated_failure_mass": 0.0238191855081283
+          }
+        ],
+        "fit_point_count": 1,
+        "empirical_exponent": null
+      }
+    ]
+  }
+}

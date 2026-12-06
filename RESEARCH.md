@@ -18,16 +18,16 @@ structured family satisfying the hypotheses.
 
 ### Foundation comparison
 
-Replace the finite Cauchy–Binet proof with the pinned PaperLib theorem
+**PROVED**. The finite Cauchy–Binet identity uses the pinned PaperLib theorem
 through its ordered-subset specialization. The acceptance contract is
 `milestoneB_cauchyBinet` over any commutative ring with no restrictions
 on the two dimensions. The existing MathlibReady wrapper and downstream
-adjugate identity must still compile. [FOUNDATIONS.md](FOUNDATIONS.md)
+adjugate identity still compile. [FOUNDATIONS.md](FOUNDATIONS.md)
 records the other candidate replacements and their statement differences.
 
 ### Volume expectation
 
-The bridge uses the same sorted square block in the determinant law and
+**PROVED**. The bridge uses the same sorted square block in the determinant law and
 the fixed-cardinality determinantal measure. Transposing the selected
 frame gives the upstream row selection. Both laws divide squared volume
 by `det (A * Aᵀ)`.
@@ -35,13 +35,13 @@ by `det (A * Aᵀ)`.
 On each positive-mass basis, the sum of squared residuals for all
 coordinate responses is its squared inverse Frobenius norm plus
 `n - 2k`. PaperLib's least-squares residual inequality then gives
-the actual inverse-trace expectation and its Markov tail. Equality
-requires full support. The canonical original-SPEC ledger records the
+the actual inverse-trace expectation and its Markov tail. The equality
+theorem assumes full support. The canonical original-SPEC ledger records the
 separate adjugate identity, which includes singular terms.
 
 ### Equal-volume CPQR
 
-The static hypothesis equates the absolute determinants of all
+**PROVED**. The static hypothesis equates the absolute determinants of all
 nonsingular maximal column minors. The existing full-rank CPQR theorem
 makes its selected block a maximizing basis on this class. A one-column
 Cramer exchange applies to every maximizing basis, including ties.
@@ -70,7 +70,9 @@ uniform exponential inverse-norm tail for a single draw.
 Run `python3 experiments/sigma_min_tail.py` to reproduce the exact
 rational masses and the **NUMERICALLY OBSERVED** exponents from a
 seeded frame. The output lists the number of fit points and omits a
-fit when there are too few observations.
+fit when there are too few observations. The seeded census fits slopes
+of about `2.83`, `4.85`, and `8.34` using one, two, and four draws. Eight
+draws supply only one qualifying point. See [the frozen census](experiments/sigma_min_tail_seed20261206.json).
 
 ### Approximate and conditioned frames
 
@@ -90,7 +92,7 @@ exact original case, a rescaled case and a strict support case.
 
 ### Stopped volume sampling and maximum-volume refinement
 
-The stopped panel of size `m` has mass
+**PROVED**. The stopped panel of size `m` has mass
 `det(A_H A_Hᵀ) / choose(n-k,m-k)`. A basis draw followed by uniform
 completion to the panel gives the same mass. This transfers
 monotone conditioning events from the basis law to the panel law.
@@ -132,10 +134,10 @@ unless that manifest says the `3×8` witness, and that witness is still a
 computational certificate in `SmallInstanceChecks.lean`. Expected-type
 consumers for the weaker E hypotheses live in `scripts/CompletionContract.lean`.
 
-Current audit (2026-10-29): historical C/D completion entries below refer to
-adjugate cores. The original all-frame actual-inverse equality is false.
-Outcome 2 of Milestone E is the adverse-family delivery. Milestone F is
-the CSSP delivery at the end of this file. Outcomes 1 and 3 remain open.
+The 2026-10-29 audit clarified that historical C/D completion entries refer
+to adjugate cores. The original all-frame actual-inverse equality is false.
+The adverse-family delivery closes Outcome 2. The CSSP delivery closes
+Milestone F. The ledger above records the later equal-volume result.
 
 ## Thread 1 — Milestone A (completed)
 
