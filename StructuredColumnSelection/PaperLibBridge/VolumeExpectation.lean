@@ -278,7 +278,7 @@ theorem paperlib_volume_inv_trace_markov {k n : ℕ} (A : Matrix (Fin k) (Fin n)
     by_cases hz : volumeWeight A J = 0
     · simp [hz]
     · have hp := lt_of_le_of_ne (hv J) (Ne.symm hz)
-      rw [mul_lt_mul_iff_right₀ hp]
+      simp only [mul_lt_mul_iff_right₀ hp]
   rw [hevent]
   refine h.trans (mul_le_mul_of_nonneg_left ?_ (inv_nonneg.mpr ht.le))
   rw [← paperlib_volume_inv_trace_eq_local A]
