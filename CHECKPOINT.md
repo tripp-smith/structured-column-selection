@@ -5,20 +5,17 @@ adjugate cores, not the unconditional actual-inverse equality (false).
 The original-SPEC obligation ledger is the table at the top of `RESEARCH.md`.
 The actual inequality/probability phase and remaining original obligations
 are recorded at the end of this file and in that ledger. The current reverse-volume phase implements the efficient sampler; its
-verification/delivery receipt is linked from README. Outcome 2 and the CSSP
-bridge are proved; outcomes 1 and 3 remain open.
+verification and delivery receipt is linked from README. Outcome 2 and the
+CSSP bridge were proved before the PaperLib integration.
 
-The PaperLib comparison is underway. The Lean 4.36 migration and the
-finite Cauchy–Binet specialization have separate draft PRs. The volume
-bridge compares the finite laws and uses coordinate-response residuals
-to recover the inverse-trace expectation. See the phase contracts in
-[RESEARCH.md](RESEARCH.md#paperlib-integration).
-
-The all-frame CPQR target is refuted by
-`milestoneE_cpqr_no_joint_polynomial`. The equal-volume phase targets
-`milestoneE_cpqr_inverse_energy_le_of_equalVolumeBases` for the
-repository's greedy selector and an unbounded family with singular
-subsets. The full verification gate controls the phase status.
+**PROVED** in the PaperLib draft PR stack. The Cauchy–Binet adapter
+preserves the commutative-ring interface. The volume bridge recovers
+the inverse-trace inequality, full-support equality, and Markov
+bound from PaperLib's least-squares results. The equal-volume CPQR
+theorem and its growing singular-subset family satisfy Outcome 3.
+The all-frame CPQR target remains refuted by
+`milestoneE_cpqr_no_joint_polynomial`. The proof and family names
+are in [RESEARCH.md](RESEARCH.md#paperlib-integration).
 
 
 This is the working memory for the next agent or human. It records

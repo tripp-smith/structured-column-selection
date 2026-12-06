@@ -1,3 +1,4 @@
+import StructuredColumnSelection.Probability.SigmaMinTail
 import StructuredColumnSelection.PaperLibBridge.SpectralSelection
 import StructuredColumnSelection.PaperLibBridge.VolumeExpectation
 import StructuredColumnSelection.EqualEnergyPivot
@@ -1457,5 +1458,36 @@ theorem milestoneE_equalVolumeRows_with_singular_minor (k : ℕ) (hk : 2 ≤ k) 
       OrthogonalRows A ∧ EqualVolumeBases A ∧
       ∃ e : Fin k ↪ Fin ((k + 1) + (k + 1)), (A.submatrix id e).det = 0 :=
   exists_equalVolumeRows_with_singular_minor k hk
+
+open MeasureTheory in
+theorem milestoneD_sigmaMin_volume_good_mass {k n : ℕ} (hk : 1 ≤ k)
+    {X : Matrix (Fin n) (Fin k) ℝ} (hX : 0 < X.singularValue (k - 1))
+    {δ : ℝ} (hδ : 0 < δ) :
+    let hdet := Matrix.det_transpose_mul_self_pos_of_singularValue_min_pos hk hX
+    let t := X.singularValue (k - 1) * Real.sqrt (δ / ((k : ℝ) * ((n : ℝ) - k + 1)))
+    1 - δ ≤ (X.volumeSamplingPMF hdet).toMeasure.real
+      {S | t ≤ (X.rowSetSubmatrix S).singularValue (k - 1)} :=
+  sigmaMin_volume_good_mass hk hX hδ
+
+open MeasureTheory in
+theorem milestoneD_sigmaMin_volume_amplified_good_mass {k n m : ℕ} (hk : 1 ≤ k) (hm : 1 ≤ m)
+    {X : Matrix (Fin n) (Fin k) ℝ} (hX : 0 < X.singularValue (k - 1)) :
+    let hdet := Matrix.det_transpose_mul_self_pos_of_singularValue_min_pos hk hX
+    let t := X.singularValue (k - 1) / Real.sqrt (2 * (k : ℝ) * ((n : ℝ) - k + 1))
+    1 - (1 / 2 : ℝ) ^ m ≤ (Matrix.volumeSamplingAmplifiedPMF hm X hdet).toMeasure.real
+      {S | t ≤ (X.rowSetSubmatrix S).singularValue (k - 1)} :=
+  sigmaMin_volume_amplified_good_mass hk hm hX
+
+open MeasureTheory in
+theorem milestoneD_sigmaMin_parseval_good_mass {k n : ℕ} (hk : 1 ≤ k)
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A)
+    {δ : ℝ} (hδ : 0 < δ) :
+    let hdet : 0 < ((Aᵀ)ᵀ * Aᵀ).det := by
+      rw [Matrix.transpose_transpose, show A * Aᵀ = 1 from hA, Matrix.det_one]
+      exact zero_lt_one
+    let t := Real.sqrt (δ / ((k : ℝ) * ((n : ℝ) - k + 1)))
+    1 - δ ≤ (Aᵀ.volumeSamplingPMF hdet).toMeasure.real
+      {S | t ≤ (Aᵀ.rowSetSubmatrix S).singularValue (k - 1)} :=
+  sigmaMin_parseval_good_mass hk A hA hδ
 
 end StructuredColumnSelection
