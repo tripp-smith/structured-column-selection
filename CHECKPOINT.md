@@ -1,5 +1,12 @@
 # Research checkpoint (2026-08-16)
 
+**PROVED**. `milestoneE_exists_paperlibQR_following_cpqr` supplies a
+PaperLib factorization for the actual least-index order on orthogonal-row
+frames. Every prefix and squared diagonal agrees with the local CPQR.
+The [proof contract](RESEARCH.md#least-index-paperlib-qr-compatibility)
+records the trailing-residual argument and the unchanged tie behavior
+of the unrestricted PaperLib predicate.
+
 See the [PaperLib follow-up verification plan](RESEARCH.md#paperlib-follow-up-verification-plan)
 for the entrywise comparison, pivot compatibility, structured probability
 claims, executable hybrid, and foundation substitution decisions.

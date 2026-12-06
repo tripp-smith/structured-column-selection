@@ -1721,4 +1721,16 @@ theorem milestoneE_sigmaMin_cpqr_bad_mass_le_non_equalVolumeBases {k n : ℕ} (h
       p.toMeasure.real {ω | ¬ EqualVolumeBases (A ω)} :=
   sigmaMin_cpqr_bad_mass_le_non_equalVolumeBases hk p A hA
 
+theorem milestoneE_exists_paperlibQR_following_cpqr {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A) :
+    ∃ (π : Equiv.Perm (Fin n)) (Q : Matrix (Fin k) (Fin k) ℝ)
+      (R : Matrix (Fin k) (Fin n) ℝ),
+      A.IsColPivotedQR π Q R ∧
+      (∀ i : Fin k, π (Fin.castLE (orthogonalRows_le A hA) i) = cpqrChosen A hA i i.isLt) ∧
+      (∀ (t : ℕ) (ht : t ≤ k),
+        paperlibPivotPrefix (ht.trans (orthogonalRows_le A hA)) π = cpqrIterate A t) ∧
+      (∀ i : Fin k, (R i (Fin.castLE (orthogonalRows_le A hA) i)) ^ 2 =
+        residualSq A (cpqrIterate A i) (cpqrChosen A hA i i.isLt)) :=
+  exists_paperlibQR_following_cpqr A hA
+
 end StructuredColumnSelection

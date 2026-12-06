@@ -9,8 +9,8 @@ The local signature and transitive Lean axiom report govern each substitution.
 | `volumeWeights_sum_eq_det_mul_transpose` and `volumeWeights_sum_eq_one` | `Matrix.det_transpose_mul_self_eq_sum_volumeSamplingWeight` | The upstream formulation fixes real scalars and sums over subtype-indexed row sets. The local commutative-ring result already specializes the shared Cauchy–Binet theorem and is used by the inverse-Gram development. |
 | `volumeWeightedInvGrams_sum` | `Matrix.sum_trace_adjugate_rowSetSubmatrix` | The upstream identity is public but scalar, real-valued, and restricted to positive dimension. The local result retains every entry of the adjugate over a commutative ring, including dimension zero. |
 | `actual_expected_inv_trace_le` | `Matrix.sum_volumeSamplingPMF_mul_frobenius_norm_sq_inv_le` | The upstream statement expresses a normalized PMF for full-rank real matrices of positive rank. Compare it in the volume bridge alongside the local full-support equality and zero-mass singular sets. |
-| `residualEnergy` and greedy pivot lemmas | `Matrix.IsColPivotedQR` | The factorization predicate compares trailing-column energies and permits ties. Local statements concern the actual residual projector, least-index pivot and specific prefixes. A compatibility proof needs a pivot-order hypothesis. |
-| `volumeWeight_cpqr_eq_residual_prod` | `Matrix.IsColPivotedQR.det_gram_colSelect_mul_eq_prod_sq` | The upstream formula uses the diagonal of a supplied QR factorization. A wrapper must first relate that factorization to the repository's selector and its residual energies. |
+| `residualEnergy` and greedy pivot lemmas | `Matrix.IsColPivotedQR` | The predicate compares trailing-column energies and permits ties. The compatibility theorem constructs a witness in the local least-index order and identifies every trailing score with the corresponding local residual. Retain the local residual identities used in the construction. |
+| `volumeWeight_cpqr_eq_residual_prod` | `Matrix.IsColPivotedQR.det_gram_colSelect_mul_eq_prod_sq` | The upstream formula uses the diagonal of a supplied QR factorization. The same-basis comparison applies to the constructed witness because every prefix agrees. Retain the local product identity for its independent residual formulation. |
 | Maximum-volume interpolation | `PaperLib.Matrix.exists_linComb_abs_le_one_of_maxVolCols` | Coefficients are quantified over the one basis chosen by `maxVolCols`. A theorem about an arbitrary maximizing basis needs the one-column determinant exchange, including when several bases maximize the volume. |
 
 The Cauchy–Binet bridge replaces the local subset reindexing proof with
@@ -78,8 +78,10 @@ needs them.
   panel rank for cardinality and counts only its unselected columns
   in the factor (1 + k(m-k)).
   [Maximum-volume interpolation](https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/PaperLib/LinearAlgebra/Matrix/MaxVolumeSubmatrix.lean)
-- `PivotedQR` supplies existence of a greedy QR based on trailing residuals
-  factorization on the reduced panel. Its pivot predicate allows ties.
-  The pure CPQR comparison uses the repository's actual
-  `cpqrSet` and its certified adverse family.
+- `PivotedQR` supplies a greedy QR factorization on the reduced panel
+  and a predicate based on trailing-column energies. The predicate allows
+  ties. On the orthogonal-row class, the compatibility theorem proves this
+  same predicate for the factors built from the repository's ordered
+  Gram–Schmidt directions. It specifies the local pivots and leaves the
+  unselected suffix free.
   [Column-pivoted QR](https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/PaperLib/NumericalAnalysis/LinearAlgebra/PivotedQR.lean)

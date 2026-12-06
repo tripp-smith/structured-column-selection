@@ -912,3 +912,49 @@ example {k n : ℕ} (hk : 1 ≤ k)
     (p.map score).toMeasure.real (Set.Iio (Real.sqrt (1 + (k : ℝ) * (n - k : ℕ)))⁻¹) ≤
       p.toMeasure.real {ω | ¬ EqualVolumeBases (A ω)} :=
   milestoneE_sigmaMin_cpqr_bad_mass_le_non_equalVolumeBases hk p A hA
+
+example {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A) :
+    ∃ (π : Equiv.Perm (Fin n)) (Q : Matrix (Fin k) (Fin k) ℝ)
+      (R : Matrix (Fin k) (Fin n) ℝ),
+      A.IsColPivotedQR π Q R ∧
+      (∀ i : Fin k, π (Fin.castLE (orthogonalRows_le A hA) i) = cpqrChosen A hA i i.isLt) ∧
+      (∀ (t : ℕ) (ht : t ≤ k),
+        paperlibPivotPrefix (ht.trans (orthogonalRows_le A hA)) π = cpqrIterate A t) ∧
+      (∀ i : Fin k, (R i (Fin.castLE (orthogonalRows_le A hA) i)) ^ 2 =
+        residualSq A (cpqrIterate A i) (cpqrChosen A hA i i.isLt)) :=
+  milestoneE_exists_paperlibQR_following_cpqr A hA
+
+-- The existing product comparison can be used with the constructed witnesses.
+example {k n : ℕ} (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A) :
+    ∃ (π : Equiv.Perm (Fin n)) (Q : Matrix (Fin k) (Fin k) ℝ)
+      (R : Matrix (Fin k) (Fin n) ℝ),
+      A.IsColPivotedQR π Q R ∧
+      (∏ i : Fin k, residualSq A (cpqrIterate A i) (cpqrChosen A hA i i.isLt)) =
+        ∏ i : Fin k, (R i (Fin.castLE (orthogonalRows_le A hA) i)) ^ 2 := by
+  obtain ⟨π, Q, R, hQR, _, hprefix, _⟩ := milestoneE_exists_paperlibQR_following_cpqr A hA
+  exact ⟨π, Q, R, hQR,
+    milestoneE_cpqr_residual_prod_eq_paperlib_diag_prod hA hQR (hprefix k le_rfl)⟩
+
+-- There need not be any pivots, including when the entire frame is empty.
+example (n : ℕ) (A : Matrix (Fin 0) (Fin n) ℝ) :
+    ∃ (π : Equiv.Perm (Fin n)) (Q : Matrix (Fin 0) (Fin 0) ℝ)
+      (R : Matrix (Fin 0) (Fin n) ℝ),
+      A.IsColPivotedQR π Q R ∧ paperlibPivotPrefix (Nat.zero_le n) π = ∅ := by
+  have hA : OrthogonalRows A := by
+    change A * Aᵀ = 1
+    exact Matrix.ext fun i _ => Fin.elim0 i
+  obtain ⟨π, Q, R, hQR, _, hprefix, _⟩ := milestoneE_exists_paperlibQR_following_cpqr A hA
+  exact ⟨π, Q, R, hQR, by simpa only [cpqrIterate] using hprefix 0 le_rfl⟩
+
+-- Square identity frames consume the full ordered factorization, with no suffix.
+example (k : ℕ) :
+    ∃ (π : Equiv.Perm (Fin k)) (Q R : Matrix (Fin k) (Fin k) ℝ),
+      (1 : Matrix (Fin k) (Fin k) ℝ).IsColPivotedQR π Q R ∧
+      paperlibPivotPrefix (le_refl k) π = univ := by
+  let A : Matrix (Fin k) (Fin k) ℝ := 1
+  have hA : OrthogonalRows A := by simp [A, OrthogonalRows]
+  obtain ⟨π, Q, R, hQR, _, hprefix, _⟩ := milestoneE_exists_paperlibQR_following_cpqr A hA
+  refine ⟨π, Q, R, hQR, ?_⟩
+  have hc := (cpqrSet A).eq_univ_of_card (by simpa using cpqrSet_card_eq A hA)
+  exact (hprefix k le_rfl).trans hc

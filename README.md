@@ -8,6 +8,11 @@ under orthogonal-row structure (`A Aᵀ = I`) for Simons Workshop Problem 4.1.
 Machine-checked randomized quasi-optimal column selection for the
 orthogonal-row case of Simons Problem 4.1.
 
+The least-index PaperLib QR theorem gives a factorization that agrees
+with every local CPQR pivot, prefix, and squared diagonal on orthogonal-row
+frames. The [research ledger](RESEARCH.md#least-index-paperlib-qr-compatibility)
+records the proof and verification contract.
+
 The PaperLib follow-up adds an exact rational stopped-panel selector with
 coefficient-certified refinement and separates the true inverse-Gram
 expectation from its singular-support correction. See the

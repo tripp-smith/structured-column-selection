@@ -155,3 +155,4 @@ Public structural theorems may depend only on `propext`,
 #print axioms StructuredColumnSelection.milestoneE_sigmaMin_basis_ge_of_equalVolumeBases
 #print axioms StructuredColumnSelection.milestoneD_sigmaMin_volume_bad_mass_eq_zero_of_equalVolumeBases
 #print axioms StructuredColumnSelection.milestoneE_sigmaMin_cpqr_bad_mass_le_non_equalVolumeBases
+#print axioms StructuredColumnSelection.milestoneE_exists_paperlibQR_following_cpqr

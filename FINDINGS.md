@@ -1,5 +1,18 @@
 # Findings
 
+## Least-index PaperLib QR
+
+- **PROVED**. For every orthogonal-row frame, a PaperLib column-pivoted
+  QR can follow the repository's least-index pivot order. Its prefix
+  sets are the local CPQR iterates, and each squared diagonal is the
+  corresponding squared pivot residual. The trailing energy of the
+  Gram–Schmidt coordinates gives the same score as the local residual
+  for every column.
+- **PROVED**. PaperLib also allows a different pivot at an exact tie.
+  The earlier tie witness remains valid. The new theorem certifies one
+  factorization that follows the entire local order and supplies the
+  same-basis premise of the existing product comparison.
+
 ## PaperLib follow-up
 
 - **PROVED**. The exact DPP inverse-Gram expectation plus the normalized
@@ -15,8 +28,8 @@
   product when both choose the same basis. A one-row Parseval frame with
   equal columns exhibits an exact tie at which a valid PaperLib
   factorization and the local least-index selector choose different
-  columns. An existence proof for a factorization that follows the local
-  tie rule at every pivot remains open.
+  columns. The [least-index QR theorem](#least-index-paperlib-qr) now
+  supplies a factorization that follows the local tie rule.
 - **PROVED**. Every nonsingular basis of an equal-volume Parseval frame
   has smallest singular value at least `1 / sqrt(1 + k(n-k))`, so one
   volume draw has zero failure mass below this threshold. In a finite
