@@ -681,6 +681,7 @@ lemma inv_norm_sq_le_of_quad_lower {m : ℕ}
   rw [le_div_iff₀ hμ]
   simpa [y, mul_comm] using hle
 
+set_option maxHeartbeats 800000 in
 /-- Equal column energy makes the CPQR three-column inverse trace at most
 the two-column bound plus one Rayleigh-controlled step. This does not
 bound later pivots and does not close outcome 3. -/

@@ -19,7 +19,7 @@ lemma gsS_abs_le_one_of_column_budget (hbudget : gsUColumnBudget A hA)
       (j : ℕ) - (i : ℕ) = d → |gsS A hA i j| ≤ 1 := by
     intro d
     induction d using Nat.strong_induction_on with
-    | h d ih =>
+    | ind d ih =>
       intro i j hd
       rcases lt_trichotomy (i : ℕ) (j : ℕ) with hlt | heq | hgt
       · rw [gsS_recurrence A hA hlt, abs_neg]
