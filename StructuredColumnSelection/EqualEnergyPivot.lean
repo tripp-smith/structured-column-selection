@@ -681,6 +681,8 @@ lemma inv_norm_sq_le_of_quad_lower {m : ℕ}
   rw [le_div_iff₀ hμ]
   simpa [y, mul_comm] using hle
 
+-- Lean 4.36's constructor-name linter exhausts its own reduction budget here.
+set_option linter.constructorNameAsVariable false in
 set_option maxHeartbeats 4000000 in
 /-- Equal column energy makes the CPQR three-column inverse trace at most
 the two-column bound plus one Rayleigh-controlled step. This does not
