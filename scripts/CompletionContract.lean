@@ -779,3 +779,8 @@ example {k n d : ℕ} (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A)
       (k : ℝ) * (n : ℝ) ^ d *
         vecEnergy (selectedCols A (cpqrSet A) *ᵥ x) :=
   milestoneE_cpqr_inv_energy_le_of_minDim A hA hd x
+
+example {k n : ℕ} (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A) :
+    ∑ J ∈ (univ : Finset (Fin n)).powersetCard k, volumeWeight A J * selectedInvTrace A J ≤
+      (k : ℝ) * ((n : ℝ) - k + 1) :=
+  milestoneD_paperlib_actual_expected_inv_trace_le A hA

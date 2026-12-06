@@ -8,6 +8,12 @@ are recorded at the end of this file and in that ledger. The current reverse-vol
 verification/delivery receipt is linked from README. Outcome 2 and the CSSP
 bridge are proved; outcomes 1 and 3 remain open.
 
+The PaperLib comparison is underway. The Lean 4.36 migration and the
+finite Cauchy–Binet specialization have separate draft PRs. The volume
+bridge compares the finite laws and uses coordinate-response residuals
+to recover the inverse-trace expectation. See the phase contracts in
+[RESEARCH.md](RESEARCH.md#paperlib-integration).
+
 
 This is the working memory for the next agent or human. It records
 what was proved, what was only observed, which proof attempts stalled,

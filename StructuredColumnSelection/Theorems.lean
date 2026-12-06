@@ -1,3 +1,4 @@
+import StructuredColumnSelection.PaperLibBridge.VolumeExpectation
 import StructuredColumnSelection.EqualEnergyPivot
 import StructuredColumnSelection.WideIncoherent
 import StructuredColumnSelection.WideIncoherentEscape
@@ -1415,5 +1416,30 @@ theorem milestoneE_joint_fixed_codim_bound_not_polynomial
             (k : ℝ) * ((k : ℝ) + k) ^ k) /
           (Nat.factorial k : ℝ) :=
   joint_fixed_codim_bound_not_polynomial d hC
+
+/-- The actual inverse-trace bound derived from PaperLib's least-squares residual theorem. -/
+theorem milestoneD_paperlib_actual_expected_inv_trace_le {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A) :
+    ∑ J ∈ (Finset.univ : Finset (Fin n)).powersetCard k, volumeWeight A J * selectedInvTrace A J ≤
+      (k : ℝ) * ((n : ℝ) - k + 1) := by
+  rw [← paperlib_volume_inv_trace_eq_local A]
+  exact paperlib_volume_inv_trace_le A hA
+
+/-- The PaperLib residual equality gives the same inverse expectation on full support. -/
+theorem milestoneD_paperlib_actual_expected_inv_trace_eq {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A)
+    (hfull : ∀ J : Finset (Fin n), J.card = k → volumeWeight A J ≠ 0) :
+    ∑ J ∈ (Finset.univ : Finset (Fin n)).powersetCard k, volumeWeight A J * selectedInvTrace A J =
+      (k : ℝ) * ((n : ℝ) - k + 1) := by
+  rw [← paperlib_volume_inv_trace_eq_local A]
+  exact paperlib_volume_inv_trace_eq_of_full_support A hA hfull
+
+/-- The actual inverse-trace Markov bound under the original square volume law. -/
+theorem milestoneD_paperlib_actual_inv_trace_markov {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A) {t : ℝ} (ht : 0 < t) :
+    ∑ J ∈ ((Finset.univ : Finset (Fin n)).powersetCard k).filter
+      (fun J => t < selectedInvTrace A J), volumeWeight A J ≤
+        t⁻¹ * ((k : ℝ) * ((n : ℝ) - k + 1)) :=
+  paperlib_volume_inv_trace_markov A hA ht
 
 end StructuredColumnSelection
