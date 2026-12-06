@@ -12,6 +12,8 @@ The [PaperLib toolchain migration](https://github.com/tripp-smith/structured-col
 is in progress. The compatibility baseline
 at `6e51cdb` has 103 audited milestone theorems and 230 Python tests.
 The migration contract and verification gates are in [RESEARCH.md](RESEARCH.md#paperlib-integration).
+The next milestones cover the finite volume law, the least-squares
+expectation, and a polynomial bound for CPQR on equal-volume bases.
 
 The current reverse-sampling phase supplies an exact rational executable
 sampler alongside the all-real finite kernel theorem. Python/RNG extraction
