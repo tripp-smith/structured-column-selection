@@ -1,3 +1,4 @@
+import StructuredColumnSelection.Hybrid.VolumeQRCP
 import StructuredColumnSelection.ApproxFrame.VolumeSampling
 import StructuredColumnSelection.Probability.SigmaMinTail
 import StructuredColumnSelection.PaperLibBridge.SpectralSelection
@@ -1546,5 +1547,60 @@ theorem milestoneD_conditionedFrame_volume_residual_le {k n : ℕ}
     (∫ J, ‖WithLp.toLp 2 (Aᵀ *ᵥ PaperLib.Matrix.volSampleLS Aᵀ y J - y)‖ ^ 2 ∂μ) ≤
       ((k : ℝ) + 1) * ‖WithLp.toLp 2 ((1 - Aᵀ * Aᵀ.pinv) *ᵥ y)‖ ^ 2 :=
   conditionedFrame_volume_residual_le A hA y
+
+theorem milestoneD_reverse_stopped_volume_law {k n m : ℕ} (A : Matrix (Fin k) (Fin n) ℝ)
+    (hA : OrthogonalRows A) (hkm : k ≤ m) (hmn : m ≤ n) (J : Finset (Fin n)) :
+    reverseEndpointMass A (n - m) univ J =
+      if J.card = m then stoppedVolumeFactor k m (n - m) * retainedVolume A J else 0 :=
+  reverse_stopped_volume_law A hA hkm hmn J
+
+theorem milestoneD_hybridRefinedSet_interpolation {k n : ℕ} (A : Matrix (Fin k) (Fin n) ℝ)
+    {H : Finset (Fin n)} {j : Fin n} (hj : j ∈ H) :
+    ∃ c : hybridRefinedSet A H → ℝ,
+      (∀ i, |c i| ≤ 1) ∧ A.col j = ∑ i : hybridRefinedSet A H, c i • A.col i.1 :=
+  hybridRefinedSet_interpolation A hj
+
+theorem milestoneD_reverse_stopped_panel_good_mass {k n m : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A)
+    (hkm : k ≤ m) (hmn : m ≤ n) {δ : ℝ} (hδ : 0 < δ) :
+    let t := ((k : ℝ) * ((n + 1 - k : ℕ) : ℝ)) / δ
+    1 - δ ≤ ∑ H ∈ ((univ : Finset (Fin n)).powersetCard m).filter
+        (fun H => ∀ y : Fin k → ℝ, vecEnergy y ≤ t * retainedTransposeEnergy A H y),
+      reverseEndpointMass A (n - m) univ H :=
+  reverse_stopped_panel_good_mass A hA hkm hmn hδ
+
+theorem milestoneD_hybrid_volume_refinement_good_mass {k n m : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A)
+    (hkm : k ≤ m) (hmn : m ≤ n) {δ : ℝ} (hδ : 0 < δ) :
+    let t := ((k : ℝ) * ((n + 1 - k : ℕ) : ℝ)) / δ
+    1 - δ ≤ ∑ H ∈ ((univ : Finset (Fin n)).powersetCard m).filter
+        (fun H => (hybridRefinedSet A H).card = k ∧
+          ∀ y : Fin k → ℝ,
+            vecEnergy y ≤ (t * (1 + (k : ℝ) * ((m - k : ℕ) : ℝ))) *
+              vecEnergy ((selectedCols A (hybridRefinedSet A H))ᵀ *ᵥ y)),
+      reverseEndpointMass A (n - m) univ H :=
+  hybrid_volume_refinement_good_mass A hA hkm hmn hδ
+
+theorem milestoneD_hybrid_full_panel_inverse_energy {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A) (y : Fin k → ℝ) :
+    vecEnergy y ≤ (1 + (k : ℝ) * ((n - k : ℕ) : ℝ)) *
+      vecEnergy ((selectedCols A (hybridRefinedSet A univ))ᵀ *ᵥ y) :=
+  hybrid_full_panel_inverse_energy A hA y
+
+theorem milestoneD_hybrid_oneRow_bias_witness :
+    let a : Fin 2 → ℚ := ![3 / 5, 4 / 5]
+    let y : Fin 2 → ℚ := ![1, 0]
+    (∑ j, a j ^ 2) = 1 ∧ |a 0| < |a 1| ∧
+      y 1 / a 1 = 0 ∧ (∑ j, a j * y j) = 3 / 5 :=
+  hybrid_oneRow_bias_witness
+
+theorem milestoneD_hybrid_oneRow_residual_witness :
+    let a : Fin 3 → ℚ := ![3 / 5, 16 / 25, 12 / 25]
+    let y : Fin 3 → ℚ := fun j => (if j = 1 then 1 else 0) - a 1 * a j
+    let best := ∑ j, a j * y j
+    let refined := y 1 / a 1
+    (∑ j, a j ^ 2) = 1 ∧ |a 0| < |a 1| ∧ |a 2| < |a 1| ∧
+      2 * (∑ j, (a j * best - y j) ^ 2) < ∑ j, (a j * refined - y j) ^ 2 :=
+  hybrid_oneRow_residual_witness
 
 end StructuredColumnSelection

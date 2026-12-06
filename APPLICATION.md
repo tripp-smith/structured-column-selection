@@ -1,5 +1,16 @@
 # Application layer status
 
+The PaperLib comparison includes three reproducible checks.
+
+- `python3 experiments/sigma_min_tail.py` runs the tail census
+  with NumPy from the development dependencies and prints the seed,
+  finite-enumeration probabilities, and fit diagnostics.
+- `python3 -m experiments.approx_frame_sanity` verifies the
+  inverse-trace comparisons using exact rational LDLᵀ solves.
+- `python3 experiments/hybrid_volume_sanity.py` verifies the
+  stopped law and the least-squares obstructions on exact
+  one-row examples.
+
 Phase 5 adds a Python CPQR selector in `structselect/cpqr.py` and a
 SPEC §8 census in `structselect/census.py`. The census writes
 machine-readable records (`experiments/census_seed0.json`,

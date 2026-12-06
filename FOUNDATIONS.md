@@ -48,3 +48,13 @@ reported `propext`, `Classical.choice`, and `Quot.sound`.
   spectral/Frobenius norm comparison. This theorem supplies a panel
   under its own sampling assumptions.
   [Reweighted column sampling](https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/PaperLib/NumericalAnalysis/LinearAlgebra/ColumnSamplingSVD.lean)
+- `MaxVolumeSubmatrix` applies its interpolation coefficients to the
+  columns in the retained panel. The refinement guarantee uses the
+  panel rank for cardinality and counts only its unselected columns
+  in the factor (1 + k(m-k)).
+  [Maximum-volume interpolation](https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/PaperLib/LinearAlgebra/Matrix/MaxVolumeSubmatrix.lean)
+- `PivotedQR` supplies existence of a greedy QR based on trailing residuals
+  factorization on the reduced panel. Its pivot predicate allows ties.
+  The pure CPQR comparison uses the repository's actual
+  `cpqrSet` and its certified adverse family.
+  [Column-pivoted QR](https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/PaperLib/NumericalAnalysis/LinearAlgebra/PivotedQR.lean)

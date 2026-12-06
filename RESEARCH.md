@@ -88,6 +88,28 @@ the approximate-frame hypothesis. The two sampling laws have separate
 hypotheses. Run `python3 -m experiments.approx_frame_sanity` for the
 exact original case, a rescaled case and a strict support case.
 
+### Stopped volume sampling and maximum-volume refinement
+
+The stopped panel of size `m` has mass
+`det(A_H A_Hᵀ) / choose(n-k,m-k)`. A basis draw followed by uniform
+completion to the panel gives the same mass. This transfers
+monotone conditioning events from the basis law to the panel law.
+Refinement gives coefficient magnitudes at most one over the
+retained panel and loses at most `1 + k(m-k)` in squared singular
+value. The conservative combined failure bound uses threshold
+`√(δ / (k(n-k+1)(1+k(m-k))))`. With the full panel, deterministic
+maximum volume gives squared inverse norm at most `1 + k(n-k)`
+on every orthogonal-row frame, while the pure CPQR adverse family
+remains superpolynomial.
+
+Exact one-row witnesses show that deterministic refinement can change
+the mean least-squares estimate and exceed the pure sampling residual
+guarantee. In the unique-pivot residual example the ratio is
+`625/256 > 2`. Run `python3 experiments/hybrid_volume_sanity.py` to
+reproduce the stopped law and the two obstructions. The maximum-volume
+rule is a finite optimization over subsets of the retained panel. Its
+execution time depends on the cost of that optimization.
+
 ## Original-SPEC obligation ledger
 
 This is the canonical reading of SPEC §16 and §19. A later phase note does

@@ -1,5 +1,25 @@
 # Findings
 
+## PaperLib comparison
+
+- **PROVED**. For orthogonal rows and equal absolute determinants
+  among nonsingular maximal minors, the CPQR block satisfies squared
+  inverse-energy bound `1 + k(n-k)`. A whitened family with singular
+  subsets witnesses the class in growing rank and codimension.
+- **PROVED**. PaperLib's full-support least-squares residual equality
+  yields the local inverse-Gram trace equality. On singular support
+  the measure still agrees with the finite volume law, and the
+  inverse expectation satisfies the one-sided bound.
+- **PROVED**. Normalized inverse-Gram expectation on general
+  full-row-rank frames is bounded in positive-semidefinite order by
+  `(n-k+1)(AAᵀ)⁻¹`, with equality on full support.
+- **NUMERICALLY OBSERVED**. The seeded singular-value census estimates
+  finite-range exponents for the one-draw and amplified laws. The
+  counts and fitting window accompany every reported exponent.
+
+The canonical proof names and claim boundaries are recorded in
+[RESEARCH.md](RESEARCH.md#paperlib-integration).
+
 ## Phase 1 (Milestone A) delivered
 
 Working with a `k × n` matrix `A` satisfying `A Aᵀ = I` is equivalent to
