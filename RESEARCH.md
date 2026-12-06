@@ -1,5 +1,117 @@
 # Research threads
 
+## PaperLib integration
+
+The first phase upgrades Lean and mathlib from 4.33 to 4.36 and pins
+`google-deepmind/formal-papers` at `91adefe6461210c45db016e24d90cbff62062886`.
+Acceptance requires the existing public signatures, axiom audit, expected-type
+consumers and Python suite to pass under the new toolchain. Test the named
+upstream imports individually before substituting any foundational proof.
+The reference revision `6e51cdb` passed `./scripts/verify.sh` with 103
+audited theorems and 230 Python tests.
+
+Subsequent phases cover Cauchy–Binet reuse, the volume-measure and
+least-squares comparison, CPQR on equal-volume bases, singular-value tails,
+approximately orthogonal frames, and sampling followed by refinement.
+Outcome 3 requires a bound for `cpqrSet A` on a static class with a
+structured family satisfying the hypotheses.
+
+### Foundation comparison
+
+**PROVED**. The finite Cauchy–Binet identity uses the pinned PaperLib theorem
+through its ordered-subset specialization. The acceptance contract is
+`milestoneB_cauchyBinet` over any commutative ring with no restrictions
+on the two dimensions. The existing MathlibReady wrapper and downstream
+adjugate identity still compile. [FOUNDATIONS.md](FOUNDATIONS.md)
+records the other candidate replacements and their statement differences.
+
+### Volume expectation
+
+**PROVED**. The bridge uses the same sorted square block in the determinant law and
+the fixed-cardinality determinantal measure. Transposing the selected
+frame gives the upstream row selection. Both laws divide squared volume
+by `det (A * Aᵀ)`.
+
+On each positive-mass basis, the sum of squared residuals for all
+coordinate responses is its squared inverse Frobenius norm plus
+`n - 2k`. PaperLib's least-squares residual inequality then gives
+the actual inverse-trace expectation and its Markov tail. The equality
+theorem assumes full support. The canonical original-SPEC ledger records the
+separate adjugate identity, which includes singular terms.
+
+### Equal-volume CPQR
+
+**PROVED**. The static hypothesis equates the absolute determinants of all
+nonsingular maximal column minors. The existing full-rank CPQR theorem
+makes its selected block a maximizing basis on this class. A one-column
+Cramer exchange applies to every maximizing basis, including ties.
+The inverse trace is at most `k + k (n-k)`. The existing trace shift
+then gives squared inverse energy at most `1 + k (n-k)` for
+`cpqrSet A`.
+
+The structured family takes two copies of `[I | 1]` and whitens the
+rows. Total unimodularity fixes the volume of every nonsingular maximal
+minor before whitening. A maximal subset with two identical columns
+gives singular support for every rank at least two.
+
+### Singular-value probability bounds
+
+**PROVED**. One square volume draw from an orthogonal-row frame has
+failure probability at most `δ` below
+`√(δ / (k (n-k+1)))`. For a full-rank design the threshold scales
+by the design's least singular value. PaperLib's best of `m`
+independent draws gives failure probability at most `2^(-m)` at
+the fixed half-success threshold. The relative threshold and the
+best-of-draws rule match the upstream PMFs.
+
+A rational one-row frame gives mass exactly `s²` to the selected
+column of magnitude `s` as `s` approaches zero. This obstructs a
+uniform exponential inverse-norm tail for a single draw.
+Run `python3 experiments/sigma_min_tail.py` to reproduce the exact
+rational masses and the **NUMERICALLY OBSERVED** exponents from a
+seeded frame. The output lists the number of fit points and omits a
+fit when there are too few observations. The seeded census fits slopes
+of about `2.83`, `4.85`, and `8.34` using one, two, and four draws. Eight
+draws supply only one qualifying point. See [the frozen census](experiments/sigma_min_tail_seed20261206.json).
+
+### Approximate and conditioned frames
+
+**PROVED** in focused Lean checks. For a full-row-rank frame the
+normalized inverse row-Gram expectation is at most
+`(n-k+1)(AAᵀ)⁻¹` in positive-semidefinite order. Full support gives
+equality. The Gram defect bound gives a deviation of at most
+`(n-k+1) ε/(1-ε)` in the full-support case.
+
+The singular-value extension compares an eigenvalue of the row Gram with
+the identity and rescales the relative volume-sampling threshold.
+The `ColumnSamplingSVD` application uses its own with-replacement
+distribution and reweighted columns to construct a panel satisfying
+the approximate-frame hypothesis. The two sampling laws have separate
+hypotheses. Run `python3 -m experiments.approx_frame_sanity` for the
+exact original case, a rescaled case and a strict support case.
+
+### Stopped volume sampling and maximum-volume refinement
+
+**PROVED**. The stopped panel of size `m` has mass
+`det(A_H A_Hᵀ) / choose(n-k,m-k)`. A basis draw followed by uniform
+completion to the panel gives the same mass. This transfers
+monotone conditioning events from the basis law to the panel law.
+Refinement gives coefficient magnitudes at most one over the
+retained panel and loses at most `1 + k(m-k)` in squared singular
+value. The conservative combined failure bound uses threshold
+`√(δ / (k(n-k+1)(1+k(m-k))))`. With the full panel, deterministic
+maximum volume gives squared inverse norm at most `1 + k(n-k)`
+on every orthogonal-row frame, while the pure CPQR adverse family
+remains superpolynomial.
+
+Exact one-row witnesses show that deterministic refinement can change
+the mean least-squares estimate and exceed the pure sampling residual
+guarantee. In the unique-pivot residual example the ratio is
+`625/256 > 2`. Run `python3 experiments/hybrid_volume_sanity.py` to
+reproduce the stopped law and the two obstructions. The maximum-volume
+rule is a finite optimization over subsets of the retained panel. Its
+execution time depends on the cost of that optimization.
+
 ## Original-SPEC obligation ledger
 
 This is the canonical reading of SPEC §16 and §19. A later phase note does
@@ -12,9 +124,9 @@ not close an open row. Historical thread entries below are delivery logs.
 | C. Finite inverse-Gram identity | closed as the adjugate sum | `milestoneC_adjugate_sum`, `milestoneC_inverse_gram_expectation` | a naive inverse that drops singular blocks |
 | D. All-frame actual inverse expectation | the unconditional equality is false | `milestoneD_actual_expectation_equality_obstruction`, the inequality `milestoneD_actual_expected_inv_trace_le`, and `milestoneD_actual_inverse_energy_good_mass` | the original boxed equality |
 | D. Efficient reverse sampler | closed as a finite kernel law | `milestoneD_reverse_sampler_law` | a claim that Python draws are formally extracted |
-| E outcome 1. Polynomial CPQR bound for every orthogonal-row matrix | open | a `Theorems.lean` statement whose hypotheses are only row orthogonality and whose bound is polynomial in `n` and `k` | `4^k` trace, binomial `C(n,k)`, `k = 1`, `k = 2`, bidiagonal `U`, column budget, or `MinDimLe` |
+| E outcome 1. Polynomial CPQR bound for every orthogonal-row matrix | refuted | `milestoneE_cpqr_no_joint_polynomial` rules out the universal positive statement | maximum-volume bases and conditional CPQR bounds use a different selector or additional hypotheses |
 | E outcome 2. Machine-checked counterexample past the named polynomial | closed | `milestoneE_wide_adverse_family`, `milestoneE_cpqr_no_joint_polynomial`, and `milestoneE_cpqr_named_polynomial_obstruction`: for every `m ≥ 2`, exact `AAᵀ = I`, CPQR set equal to the leading prefix, image energy `1`, and `‖x‖² ≥ ((2m/3)(4/3)^(m-1))²`; for every `d` and `C > 0`, `C(n+k+1)^{2d} ‖A_J x‖² < ‖x‖²`; and the `d = 4`, `C = 1` case `max(n³, k³, (k(n-k+1))²)² ‖A_J x‖² < ‖x‖²` | `frame38` (kills only `C = 1`; about `4.37` against `512`), the float `4×12` record, and scalar crossings with `frame_certified = False` |
-| E outcome 3. That counterexample plus a weaker static class with a polynomial theorem | open | outcome 2 together with a class read from `A` alone | Path 3 `milestoneE_cpqr_inv_energy_le_of_minDim`, which has no named-polynomial counterexample beside it |
+| E outcome 3. That counterexample plus a weaker static class with a polynomial theorem | **PROVED** in the PaperLib draft stack | `milestoneE_cpqr_inverse_energy_le_of_equalVolumeBases` gives `1 + k(n-k)` for the actual greedy set. `milestoneE_equalVolumeRows_with_singular_minor` establishes the growing class with singular subsets. The Outcome 2 adverse family supplies the companion obstruction. | A bound for a different selector alone |
 | F. CSSP perturbation bridge | closed | `milestoneF_cssp_spectral` and `milestoneF_cssp_frobenius`: for `A = U S Qᵀ + E` with `Qᵀ Q = 1` and invertible `Q_J`, `‖A - A_J T‖ ≤ (1 + ‖Q_J⁻¹‖₂) ‖E‖` in spectral norm and in Frobenius norm, with `T = (Q_Jᵀ)⁻¹ Qᵀ` and the same spectral coefficient on the right | a truncated-SVD construction, or starting F before an E row closes |
 
 Census files are listed in `experiments/manifest.json`. They are numeric
@@ -22,10 +134,10 @@ unless that manifest says the `3×8` witness, and that witness is still a
 computational certificate in `SmallInstanceChecks.lean`. Expected-type
 consumers for the weaker E hypotheses live in `scripts/CompletionContract.lean`.
 
-Current audit (2026-10-29): historical C/D completion entries below refer to
-adjugate cores. The original all-frame actual-inverse equality is false.
-Outcome 2 of Milestone E is the adverse-family delivery. Milestone F is
-the CSSP delivery at the end of this file. Outcomes 1 and 3 remain open.
+The 2026-10-29 audit clarified that historical C/D completion entries refer
+to adjugate cores. The original all-frame actual-inverse equality is false.
+The adverse-family delivery closes Outcome 2. The CSSP delivery closes
+Milestone F. The ledger above records the later equal-volume result.
 
 ## Thread 1 — Milestone A (completed)
 

@@ -5,8 +5,23 @@ adjugate cores, not the unconditional actual-inverse equality (false).
 The original-SPEC obligation ledger is the table at the top of `RESEARCH.md`.
 The actual inequality/probability phase and remaining original obligations
 are recorded at the end of this file and in that ledger. The current reverse-volume phase implements the efficient sampler; its
-verification/delivery receipt is linked from README. Outcome 2 and the CSSP
-bridge are proved; outcomes 1 and 3 remain open.
+verification and delivery receipt is linked from README. Outcome 2 and the
+CSSP bridge were proved before the PaperLib integration.
+
+**PROVED** in the PaperLib draft PR stack. The Cauchy–Binet adapter
+preserves the commutative-ring interface. The volume bridge recovers
+the inverse-trace inequality, full-support equality, and Markov
+bound from PaperLib's least-squares results. The equal-volume CPQR
+theorem and its growing singular-subset family satisfy Outcome 3.
+The all-frame CPQR target remains refuted by
+`milestoneE_cpqr_no_joint_polynomial`. The proof and family names
+are in [RESEARCH.md](RESEARCH.md#paperlib-integration).
+
+The randomized extensions cover single-draw and amplified spectral
+tails, inverse-Gram perturbation under full support, and the stopped
+panel law with maximum-volume refinement. A deterministic refinement
+can change the mean least-squares estimator and increase the residual
+past the square-volume guarantee. See [the hybrid audit](RESEARCH.md#stopped-volume-sampling-and-maximum-volume-refinement).
 
 
 This is the working memory for the next agent or human. It records
@@ -53,7 +68,8 @@ Engineering playbook: `autonomous-implementation.md` (now on `main`).
 | Milestone E Path 2 adverse ladder | **NUMERICALLY OBSERVED** (polynomial-looking through `k=8`; no superpoly family) | `structselect/adverse.py`, `experiments/cpqr_adverse_ladder_seed20260816.json` |
 | Milestone E §9 certificate automation | **SHIPPED** (does not close E) | `structselect/certify.py`; re-certifies `frame38` |
 | Milestone E outcome 2 adverse family | **PROVED** | `milestoneE_wide_adverse_family`, `milestoneE_cpqr_no_joint_polynomial`, `milestoneE_cpqr_named_polynomial_obstruction` |
-| Milestone E outcomes 1 and 3 | **OPEN** | no polynomial bound for every orthogonal-row matrix, and no static class beside outcome 2 |
+| Milestone E obstruction to outcome 1 | **PROVED** | `milestoneE_cpqr_no_joint_polynomial` refutes the universal CPQR bound |
+| Milestone E outcome 3 static class | **PROVED** | `milestoneE_cpqr_inverse_energy_le_of_equalVolumeBases`, `milestoneE_equalVolumeRows_with_singular_minor`, and the outcome 2 adverse family |
 | Milestone F CSSP bridge | **PROVED** | `milestoneF_cssp_spectral`, `milestoneF_cssp_frobenius` |
 | Wide-family leverage escape | **PROVED** (does not close outcome 3) | `milestoneE_wide_leverage_escape` |
 | Append inverse-trace increment | **PROVED** (does not close outcome 3) | `milestoneE_append_inv_trace_increment` |

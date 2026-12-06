@@ -8,6 +8,21 @@ under orthogonal-row structure (`A Aᵀ = I`) for Simons Workshop Problem 4.1.
 Machine-checked randomized quasi-optimal column selection for the
 orthogonal-row case of Simons Problem 4.1.
 
+The PaperLib integration has a CI-verified polynomial bound for CPQR
+on orthogonal-row frames whose nonsingular maximal minors have equal
+absolute determinant. The selected block has squared inverse norm at
+most `1 + k(n-k)`. An unbounded family with singular subsets witnesses
+the structural class. See [the spectral selection PR](https://github.com/tripp-smith/structured-column-selection/pull/69)
+and [the research ledger](RESEARCH.md#original-spec-obligation-ledger).
+
+The PaperLib draft stack also compares the exact volume laws, gives
+single-draw and amplified singular-value guarantees, extends the
+inverse-Gram and residual results to full-rank frames, and analyzes
+maximum-volume refinement after stopping the reverse sampler at a
+larger panel. The [research contracts](RESEARCH.md#paperlib-integration)
+give the assumptions and sampling laws. The [final draft PR](https://github.com/tripp-smith/structured-column-selection/pull/72)
+links the full stack and its verification.
+
 The current reverse-sampling phase supplies an exact rational executable
 sampler alongside the all-real finite kernel theorem. Python/RNG extraction
 into Lean is not claimed. Unconditional inverse-expectation equality is false with
@@ -233,9 +248,9 @@ Estimated completion after the CSSP delivery: **about 80%** of original
 obligations, with uncertain research effort. The sampler gap is addressed.
 Outcome 2 of Milestone E is closed by the family and polynomial quantifiers
 below. Milestone F is closed by `milestoneF_cssp_spectral` and
-`milestoneF_cssp_frobenius`. Outcome 1, outcome 3, remaining comparison APIs
-and the final full-contract audit remain open. The original unconditional
-inverse expectation equality remains refuted.
+`milestoneF_cssp_frobenius`. The [current research ledger](RESEARCH.md#original-spec-obligation-ledger)
+records the later results and the refutation of the original unconditional
+inverse expectation equality.
 
 Reverse-sampling phase and canonical verification/delivery receipt:
 [#15](https://github.com/tripp-smith/structured-column-selection/pull/15).
@@ -263,9 +278,9 @@ equal to the leading `m²` columns, image energy `1`, inverse energy at least
 `milestoneE_cpqr_no_joint_polynomial` (every degree `d` and every `C > 0`:
 `C(n+k+1)^{2d} ‖A_J x‖² < ‖x‖²`) and
 `milestoneE_cpqr_named_polynomial_obstruction`
-(`max(n³, k³, (k(n-k+1))²)² ‖A_J x‖² < ‖x‖²`). This is not a polynomial
-bound for every orthogonal-row matrix. Outcomes 1 and 3 remain open. The
-contract and delivery note are in RESEARCH.md.
+(`max(n³, k³, (k(n-k+1))²)² ‖A_J x‖² < ‖x‖²`). The quantified obstruction
+refutes Outcome 1. The later equal-volume theorem supplies the static
+class for Outcome 3. The contract and delivery note are in RESEARCH.md.
 
 Phase PR and canonical verification/delivery receipt:
 [#18](https://github.com/tripp-smith/structured-column-selection/pull/18).
@@ -274,9 +289,8 @@ Completed phase: **F CSSP bridge**. `milestoneF_cssp_spectral` and
 `milestoneF_cssp_frobenius` prove
 `‖A - A_J T‖ ≤ (1 + ‖Q_J⁻¹‖₂) ‖E‖` for `A = U S Qᵀ + E`, `Qᵀ Q = 1`,
 invertible `Q_J`, and `T = (Q_Jᵀ)⁻¹ Qᵀ`. The first norm is spectral and the
-second is Frobenius; the coefficient is spectral in both. The factor is
-supplied. This is not a polynomial CPQR bound, and it does not solve
-Problem 4.1. Outcomes 1 and 3 stay open. The contract is in RESEARCH.md.
+second is Frobenius. The coefficient is spectral in both. The factor is
+supplied. The contract is in RESEARCH.md.
 
 Phase PR and canonical verification/delivery receipt:
 [#19](https://github.com/tripp-smith/structured-column-selection/pull/19).

@@ -681,6 +681,9 @@ lemma inv_norm_sq_le_of_quad_lower {m : ℕ}
   rw [le_div_iff₀ hμ]
   simpa [y, mul_comm] using hle
 
+-- Lean 4.36's constructor-name linter exhausts its own reduction budget here.
+set_option linter.constructorNameAsVariable false in
+set_option maxHeartbeats 4000000 in
 /-- Equal column energy makes the CPQR three-column inverse trace at most
 the two-column bound plus one Rayleigh-controlled step. This does not
 bound later pivots and does not close outcome 3. -/
@@ -748,9 +751,7 @@ theorem equal_energy_cpqr_three_trace {k n : ℕ}
     unfold maxResidual
     rw [dif_pos hunused]
     exact hj0eq
-  have hpos0 : 0 < residualSq A J j0 := by
-    rw [← hmaxeq]
-    exact hmaxpos
+  have hpos0 : 0 < residualSq A J j0 := hmaxeq ▸ hmaxpos
   let s := (unused J).filter fun j =>
     residualSq A J j = maxResidual A J ∧ 0 < residualSq A J j
   have hs : s.Nonempty := by

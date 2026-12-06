@@ -779,3 +779,32 @@ example {k n d : ℕ} (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A)
       (k : ℝ) * (n : ℝ) ^ d *
         vecEnergy (selectedCols A (cpqrSet A) *ᵥ x) :=
   milestoneE_cpqr_inv_energy_le_of_minDim A hA hd x
+
+example {k n : ℕ} (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A) :
+    ∑ J ∈ (univ : Finset (Fin n)).powersetCard k, volumeWeight A J * selectedInvTrace A J ≤
+      (k : ℝ) * ((n : ℝ) - k + 1) :=
+  milestoneD_paperlib_actual_expected_inv_trace_le A hA
+
+example {k n : ℕ} (A : Matrix (Fin k) (Fin n) ℝ)
+    (hA : OrthogonalRows A) (heq : EqualVolumeBases A)
+    (x : Fin (cpqrSet A).card → ℝ) :
+    vecEnergy x ≤ (1 + (k : ℝ) * (n - k : ℕ)) *
+      vecEnergy (selectedCols A (cpqrSet A) *ᵥ x) :=
+  milestoneE_cpqr_inverse_energy_le_of_equalVolumeBases A hA heq x
+
+open scoped MatrixOrder in
+example {k n : ℕ} (A : Matrix (Fin k) (Fin n) ℝ) (hA : 0 < (A * Aᵀ).det) :
+    normalizedRowInvExpectation A ≤ ((n + 1 - k : ℕ) : ℝ) • (A * Aᵀ)⁻¹ :=
+  milestoneD_normalizedRowInvExpectation_le A hA
+
+open Classical in
+example {k n m : ℕ} (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A)
+    (hkm : k ≤ m) (hmn : m ≤ n) {δ : ℝ} (hδ : 0 < δ) :
+    let t := ((k : ℝ) * ((n + 1 - k : ℕ) : ℝ)) / δ
+    1 - δ ≤ ∑ H ∈ ((univ : Finset (Fin n)).powersetCard m).filter
+        (fun H => (hybridRefinedSet A H).card = k ∧
+          ∀ y : Fin k → ℝ,
+            vecEnergy y ≤ (t * (1 + (k : ℝ) * ((m - k : ℕ) : ℝ))) *
+              vecEnergy ((selectedCols A (hybridRefinedSet A H))ᵀ *ᵥ y)),
+      reverseEndpointMass A (n - m) univ H :=
+  milestoneD_hybrid_volume_refinement_good_mass A hA hkm hmn hδ

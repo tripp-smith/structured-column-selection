@@ -1,3 +1,8 @@
+import StructuredColumnSelection.Hybrid.VolumeQRCP
+import StructuredColumnSelection.ApproxFrame.VolumeSampling
+import StructuredColumnSelection.Probability.SigmaMinTail
+import StructuredColumnSelection.PaperLibBridge.SpectralSelection
+import StructuredColumnSelection.PaperLibBridge.VolumeExpectation
 import StructuredColumnSelection.EqualEnergyPivot
 import StructuredColumnSelection.WideIncoherent
 import StructuredColumnSelection.WideIncoherentEscape
@@ -1415,5 +1420,199 @@ theorem milestoneE_joint_fixed_codim_bound_not_polynomial
             (k : ℝ) * ((k : ℝ) + k) ^ k) /
           (Nat.factorial k : ℝ) :=
   joint_fixed_codim_bound_not_polynomial d hC
+
+/-- The actual inverse-trace bound derived from PaperLib's least-squares residual theorem. -/
+theorem milestoneD_paperlib_actual_expected_inv_trace_le {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A) :
+    ∑ J ∈ (Finset.univ : Finset (Fin n)).powersetCard k, volumeWeight A J * selectedInvTrace A J ≤
+      (k : ℝ) * ((n : ℝ) - k + 1) := by
+  rw [← paperlib_volume_inv_trace_eq_local A]
+  exact paperlib_volume_inv_trace_le A hA
+
+/-- The PaperLib residual equality gives the same inverse expectation on full support. -/
+theorem milestoneD_paperlib_actual_expected_inv_trace_eq {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A)
+    (hfull : ∀ J : Finset (Fin n), J.card = k → volumeWeight A J ≠ 0) :
+    ∑ J ∈ (Finset.univ : Finset (Fin n)).powersetCard k, volumeWeight A J * selectedInvTrace A J =
+      (k : ℝ) * ((n : ℝ) - k + 1) := by
+  rw [← paperlib_volume_inv_trace_eq_local A]
+  exact paperlib_volume_inv_trace_eq_of_full_support A hA hfull
+
+/-- The actual inverse-trace Markov bound under the original square volume law. -/
+theorem milestoneD_paperlib_actual_inv_trace_markov {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A) {t : ℝ} (ht : 0 < t) :
+    ∑ J ∈ ((Finset.univ : Finset (Fin n)).powersetCard k).filter
+      (fun J => t < selectedInvTrace A J), volumeWeight A J ≤
+        t⁻¹ * ((k : ℝ) * ((n : ℝ) - k + 1)) :=
+  paperlib_volume_inv_trace_markov A hA ht
+
+/-- Polynomial inverse energy for the repository's CPQR set on an equal-volume frame. -/
+theorem milestoneE_cpqr_inverse_energy_le_of_equalVolumeBases {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A) (heq : EqualVolumeBases A)
+    (x : Fin (cpqrSet A).card → ℝ) :
+    vecEnergy x ≤ (1 + (k : ℝ) * (n - k : ℕ)) *
+      vecEnergy (selectedCols A (cpqrSet A) *ᵥ x) :=
+  cpqr_inverse_energy_le_of_equalVolumeBases A hA heq x
+
+/-- The equal-volume class has unbounded rank and codimension and permits singular bases. -/
+theorem milestoneE_equalVolumeRows_with_singular_minor (k : ℕ) (hk : 2 ≤ k) :
+    ∃ A : Matrix (Fin k) (Fin ((k + 1) + (k + 1))) ℝ,
+      OrthogonalRows A ∧ EqualVolumeBases A ∧
+      ∃ e : Fin k ↪ Fin ((k + 1) + (k + 1)), (A.submatrix id e).det = 0 :=
+  exists_equalVolumeRows_with_singular_minor k hk
+
+open MeasureTheory in
+theorem milestoneD_sigmaMin_volume_good_mass {k n : ℕ} (hk : 1 ≤ k)
+    {X : Matrix (Fin n) (Fin k) ℝ} (hX : 0 < X.singularValue (k - 1))
+    {δ : ℝ} (hδ : 0 < δ) :
+    let hdet := Matrix.det_transpose_mul_self_pos_of_singularValue_min_pos hk hX
+    let t := X.singularValue (k - 1) * Real.sqrt (δ / ((k : ℝ) * ((n : ℝ) - k + 1)))
+    1 - δ ≤ (X.volumeSamplingPMF hdet).toMeasure.real
+      {S | t ≤ (X.rowSetSubmatrix S).singularValue (k - 1)} :=
+  sigmaMin_volume_good_mass hk hX hδ
+
+open MeasureTheory in
+theorem milestoneD_sigmaMin_volume_amplified_good_mass {k n m : ℕ} (hk : 1 ≤ k) (hm : 1 ≤ m)
+    {X : Matrix (Fin n) (Fin k) ℝ} (hX : 0 < X.singularValue (k - 1)) :
+    let hdet := Matrix.det_transpose_mul_self_pos_of_singularValue_min_pos hk hX
+    let t := X.singularValue (k - 1) / Real.sqrt (2 * (k : ℝ) * ((n : ℝ) - k + 1))
+    1 - (1 / 2 : ℝ) ^ m ≤ (Matrix.volumeSamplingAmplifiedPMF hm X hdet).toMeasure.real
+      {S | t ≤ (X.rowSetSubmatrix S).singularValue (k - 1)} :=
+  sigmaMin_volume_amplified_good_mass hk hm hX
+
+open MeasureTheory in
+theorem milestoneD_sigmaMin_parseval_good_mass {k n : ℕ} (hk : 1 ≤ k)
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A)
+    {δ : ℝ} (hδ : 0 < δ) :
+    let hdet : 0 < ((Aᵀ)ᵀ * Aᵀ).det := by
+      rw [Matrix.transpose_transpose, show A * Aᵀ = 1 from hA, Matrix.det_one]
+      exact zero_lt_one
+    let t := Real.sqrt (δ / ((k : ℝ) * ((n : ℝ) - k + 1)))
+    1 - δ ≤ (Aᵀ.volumeSamplingPMF hdet).toMeasure.real
+      {S | t ≤ (Aᵀ.rowSetSubmatrix S).singularValue (k - 1)} :=
+  sigmaMin_parseval_good_mass hk A hA hδ
+
+open scoped MatrixOrder in
+theorem milestoneD_normalizedRowInvExpectation_le {k n : ℕ} (A : Matrix (Fin k) (Fin n) ℝ)
+    (hA : 0 < (A * Aᵀ).det) :
+    normalizedRowInvExpectation A ≤
+      ((n + 1 - k : ℕ) : ℝ) • (A * Aᵀ)⁻¹ :=
+  normalizedRowInvExpectation_le A hA
+
+theorem milestoneD_normalizedRowInvExpectation_eq_of_fullSupport {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ)
+    (hfull : ∀ J : Finset (Fin n), J.card = k → volumeWeight A J ≠ 0) :
+    normalizedRowInvExpectation A =
+      ((n + 1 - k : ℕ) : ℝ) • (A * Aᵀ)⁻¹ :=
+  normalizedRowInvExpectation_eq_of_fullSupport A hfull
+
+theorem milestoneD_normalizedRowInvExpectation_perturbation_of_fullSupport {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : (A * Aᵀ).det ≠ 0)
+    (hfull : ∀ J : Finset (Fin n), J.card = k → volumeWeight A J ≠ 0)
+    {ε : ℝ} (hε : ε < 1) (hclose : ApproxOrthogonalRows A ε) :
+    spectralNorm (normalizedRowInvExpectation A -
+      ((n + 1 - k : ℕ) : ℝ) • (1 : Matrix (Fin k) (Fin k) ℝ)) ≤
+        ((n + 1 - k : ℕ) : ℝ) * (ε / (1 - ε)) :=
+  normalizedRowInvExpectation_perturbation_of_fullSupport A hA hfull hε hclose
+
+theorem milestoneD_approxFrame_sigmaMin_ge {k n : ℕ} (A : Matrix (Fin k) (Fin n) ℝ)
+    (hk : 1 ≤ k) {ε : ℝ} (he : ε < 1) (hA : ApproxOrthogonalRows A ε) :
+    Real.sqrt (1 - ε) ≤ Aᵀ.singularValue (k - 1) :=
+  approxFrame_sigmaMin_ge A hk he hA
+
+open MeasureTheory in
+theorem milestoneD_approxFrame_volume_good_mass {k n : ℕ} (A : Matrix (Fin k) (Fin n) ℝ)
+    (hk : 1 ≤ k) {ε δ : ℝ} (he : ε < 1) (hA : ApproxOrthogonalRows A ε) (hδ : 0 < δ) :
+    let hp := (Real.sqrt_pos.2 (sub_pos.2 he)).trans_le (approxFrame_sigmaMin_ge A hk he hA)
+    let hdet := Matrix.det_transpose_mul_self_pos_of_singularValue_min_pos hk hp
+    let t := Real.sqrt (1 - ε) * Real.sqrt (δ / ((k : ℝ) * ((n : ℝ) - k + 1)))
+    1 - δ ≤ (Aᵀ.volumeSamplingPMF hdet).toMeasure.real
+      {S | t ≤ (Aᵀ.rowSetSubmatrix S).singularValue (k - 1)} :=
+  approxFrame_volume_good_mass A hk he hA hδ
+
+open MeasureTheory in
+theorem milestoneD_conditionedFrame_volume_good_mass {k n : ℕ} (A : Matrix (Fin k) (Fin n) ℝ)
+    {κ δ : ℝ} (hκ : 0 < κ) (hA : WellConditionedRows A κ) (hδ : 0 < δ) :
+    let hdet := Matrix.det_transpose_mul_self_pos_of_singularValue_min_pos hA.1 hA.2.1
+    let t := Aᵀ.singularValue 0 / κ * Real.sqrt (δ / ((k : ℝ) * ((n : ℝ) - k + 1)))
+    1 - δ ≤ (Aᵀ.volumeSamplingPMF hdet).toMeasure.real
+      {S | t ≤ (Aᵀ.rowSetSubmatrix S).singularValue (k - 1)} :=
+  conditionedFrame_volume_good_mass A hκ hA hδ
+
+open MeasureTheory in
+theorem milestoneD_conditionedFrame_volume_residual_le {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) {κ : ℝ} (hA : WellConditionedRows A κ)
+    (y : Fin n → ℝ) :
+    let μ := PaperLib.ProbabilityTheory.volumeSamplingMeasure A k (wellConditionedRows_rank_eq A hA).ge
+    (∫ J, ‖WithLp.toLp 2 (Aᵀ *ᵥ PaperLib.Matrix.volSampleLS Aᵀ y J - y)‖ ^ 2 ∂μ) ≤
+      ((k : ℝ) + 1) * ‖WithLp.toLp 2 ((1 - Aᵀ * Aᵀ.pinv) *ᵥ y)‖ ^ 2 :=
+  conditionedFrame_volume_residual_le A hA y
+
+theorem milestoneD_reverse_stopped_volume_law {k n m : ℕ} (A : Matrix (Fin k) (Fin n) ℝ)
+    (hA : OrthogonalRows A) (hkm : k ≤ m) (hmn : m ≤ n) (J : Finset (Fin n)) :
+    reverseEndpointMass A (n - m) univ J =
+      if J.card = m then stoppedVolumeFactor k m (n - m) * retainedVolume A J else 0 :=
+  reverse_stopped_volume_law A hA hkm hmn J
+
+theorem milestoneD_hybridRefinedSet_interpolation {k n : ℕ} (A : Matrix (Fin k) (Fin n) ℝ)
+    {H : Finset (Fin n)} {j : Fin n} (hj : j ∈ H) :
+    ∃ c : hybridRefinedSet A H → ℝ,
+      (∀ i, |c i| ≤ 1) ∧ A.col j = ∑ i : hybridRefinedSet A H, c i • A.col i.1 :=
+  hybridRefinedSet_interpolation A hj
+
+open Classical in
+theorem milestoneD_reverse_stopped_panel_good_mass {k n m : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A)
+    (hkm : k ≤ m) (hmn : m ≤ n) {δ : ℝ} (hδ : 0 < δ) :
+    let t := ((k : ℝ) * ((n + 1 - k : ℕ) : ℝ)) / δ
+    1 - δ ≤ ∑ H ∈ ((univ : Finset (Fin n)).powersetCard m).filter
+        (fun H => ∀ y : Fin k → ℝ, vecEnergy y ≤ t * retainedTransposeEnergy A H y),
+      reverseEndpointMass A (n - m) univ H :=
+  reverse_stopped_panel_good_mass A hA hkm hmn hδ
+
+open Classical in
+theorem milestoneD_hybrid_volume_refinement_good_mass {k n m : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A)
+    (hkm : k ≤ m) (hmn : m ≤ n) {δ : ℝ} (hδ : 0 < δ) :
+    let t := ((k : ℝ) * ((n + 1 - k : ℕ) : ℝ)) / δ
+    1 - δ ≤ ∑ H ∈ ((univ : Finset (Fin n)).powersetCard m).filter
+        (fun H => (hybridRefinedSet A H).card = k ∧
+          ∀ y : Fin k → ℝ,
+            vecEnergy y ≤ (t * (1 + (k : ℝ) * ((m - k : ℕ) : ℝ))) *
+              vecEnergy ((selectedCols A (hybridRefinedSet A H))ᵀ *ᵥ y)),
+      reverseEndpointMass A (n - m) univ H :=
+  hybrid_volume_refinement_good_mass A hA hkm hmn hδ
+
+theorem milestoneD_hybrid_full_panel_inverse_energy {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A) (y : Fin k → ℝ) :
+    vecEnergy y ≤ (1 + (k : ℝ) * ((n - k : ℕ) : ℝ)) *
+      vecEnergy ((selectedCols A (hybridRefinedSet A univ))ᵀ *ᵥ y) :=
+  hybrid_full_panel_inverse_energy A hA y
+
+theorem milestoneD_hybrid_oneRow_bias_witness :
+    let a : Fin 2 → ℚ := ![3 / 5, 4 / 5]
+    let y : Fin 2 → ℚ := ![1, 0]
+    (∑ j, a j ^ 2) = 1 ∧ |a 0| < |a 1| ∧
+      y 1 / a 1 = 0 ∧ (∑ j, a j * y j) = 3 / 5 :=
+  hybrid_oneRow_bias_witness
+
+theorem milestoneD_hybrid_oneRow_residual_witness :
+    let a : Fin 3 → ℚ := ![3 / 5, 16 / 25, 12 / 25]
+    let y : Fin 3 → ℚ := fun j => (if j = 1 then 1 else 0) - a 1 * a j
+    let best := ∑ j, a j * y j
+    let refined := y 1 / a 1
+    (∑ j, a j ^ 2) = 1 ∧ |a 0| < |a 1| ∧ |a 2| < |a 1| ∧
+      2 * (∑ j, (a j * best - y j) ^ 2) < ∑ j, (a j * refined - y j) ^ 2 :=
+  hybrid_oneRow_residual_witness
+
+open scoped Matrix.Norms.Frobenius in
+theorem milestoneD_exists_approxFrame_colSample {k n c : ℕ} (A : Matrix (Fin k) (Fin n) ℝ)
+    (hA : OrthogonalRows A) (hc : 0 < c) {p : Fin n → ℝ}
+    (hp : ∀ j, 0 < p j) (hsum : ∑ j, p j = 1)
+    {β : ℝ} (hβ : 0 < β)
+    (hlen : ∀ j, β * (∑ i, A i j ^ 2) ≤ p j * ‖A‖ ^ 2) :
+    ∃ idx : Fin c → Fin n, ApproxOrthogonalRows (Matrix.colSampleMatrix A p idx)
+      (‖A‖ ^ 2 / Real.sqrt (β * (c : ℝ))) :=
+  exists_approxFrame_colSample A hA hc hp hsum hβ hlen
 
 end StructuredColumnSelection

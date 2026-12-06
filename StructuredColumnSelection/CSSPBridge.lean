@@ -31,7 +31,7 @@ lemma colEmbed_mul_apply {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
 lemma colEmbed_orth {n k : ℕ} (e : Fin k ↪ Fin n) :
     (colEmbed e)ᵀ * colEmbed e = 1 := by
   ext j j'
-  simp only [Matrix.mul_apply, transpose_apply, colEmbed, one_apply]
+  simp only [Matrix.mul_apply, transpose_apply, colEmbed, Matrix.one_apply]
   by_cases hjj : j = j'
   · subst hjj
     rw [Finset.sum_eq_single (e j)]
@@ -85,7 +85,7 @@ lemma spectralNorm_isometry_le {n k : ℕ} (Q : Matrix (Fin n) (Fin k) ℝ)
       (toEuclideanLin Q).toContinuousLinearMap x =
         toLp 2 (Q *ᵥ ofLp x) := by
     change toEuclideanLin Q x = _
-    simpa using toEuclideanLin_toLp Q (ofLp x)
+    exact Matrix.toLpLin_apply 2 2 Q x
   rw [happ]
   have hv : ofLp x ⬝ᵥ ofLp x = ‖x‖ ^ 2 := by
     rw [dot_sq, ← euclid_norm_sq]
@@ -239,7 +239,7 @@ lemma spectral_mulVec_le {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (v : Fin n
   unfold spectralNorm
   rw [l2_opNorm_def]
   have h := ((toEuclideanLin A).toContinuousLinearMap).le_opNorm (toLp 2 v)
-  simpa [LinearEquiv.trans_apply, toEuclideanLin_toLp] using h
+  simpa [LinearEquiv.trans_apply, Matrix.toLpLin_apply] using h
 
 lemma frobenius_cols_le {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (e : Fin k ↪ Fin n) :
     frobeniusNorm (A * colEmbed e) ≤ frobeniusNorm A := by

@@ -316,7 +316,7 @@ theorem joint_pair_inv_trace {k n : ℕ}
       ((selectedCols A J).submatrix id e)ᵀ * (selectedCols A J).submatrix id e =
         ((selectedCols A J)ᵀ * selectedCols A J).submatrix e e := by
     ext p q
-    simp only [mul_apply, transpose_apply, submatrix_apply, id_eq]
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.submatrix_apply, id_eq]
   have htrace_eq :
       ((selectedColGram A J)⁻¹).trace = (ℓ0 + ℓ1) / (ℓ0 * ℓ1 - c ^ 2) := by
     have hre := gram_inv_trace_reindex (selectedCols A J) e hGdet
@@ -538,6 +538,7 @@ lemma symm_fin_two_spd_rayleigh (a c b : ℝ) (x : Fin 2 → ℝ)
     linarith
   simpa [htrace] using hle
 
+set_option maxHeartbeats 4000000 in
 /-- Rayleigh form of the length-2 CPQR prefix under the joint leverage-ratio
 and coherence hypothesis. Not sharp. Does not bound later pivots. Does not
 close outcome 3. Not a polynomial bound for every orthogonal-row matrix. -/
@@ -573,9 +574,7 @@ theorem joint_cpqr_prefix_rayleigh {k n : ℕ}
   have hdet_pos : 0 < G.det := lt_of_le_of_ne hdet_nn (Ne.symm hGdet)
   let G2 : Matrix (Fin 2) (Fin 2) ℝ := selectedColGramCast A J hcard
   have hG2det_eq : G2.det = G.det := selectedColGramCast_det A J hcard
-  have hG2pos : 0 < G2.det := by
-    rw [hG2det_eq]
-    exact hdet_pos
+  have hG2pos : 0 < G2.det := hG2det_eq.symm ▸ hdet_pos
   let p0 : Fin n := J.orderEmbOfFin hcard 0
   let p1 : Fin n := J.orderEmbOfFin hcard 1
   let ℓ0 : ℝ := residualSq A ∅ p0
@@ -716,6 +715,8 @@ theorem joint_cpqr_prefix_rayleigh {k n : ℕ}
   rw [hcoeff]
   exact hdiv
 
+set_option linter.constructorNameAsVariable false in
+set_option maxHeartbeats 4000000 in
 /-- Third CPQR pivot under the joint leverage-ratio and coherence
 hypothesis. Does not bound pivots after the third. Does not close
 outcome 3. Not a polynomial bound for every orthogonal-row matrix.
@@ -791,9 +792,7 @@ theorem joint_cpqr_three_trace {k n : ℕ}
     unfold maxResidual
     rw [dif_pos hunused]
     exact hj0eq
-  have hpos0 : 0 < residualSq A J j0 := by
-    rw [← hmaxeq]
-    exact hmaxpos
+  have hpos0 : 0 < residualSq A J j0 := hmaxeq ▸ hmaxpos
   let s := (unused J).filter fun j =>
     residualSq A J j = maxResidual A J ∧ 0 < residualSq A J j
   have hs : s.Nonempty := by
@@ -1060,9 +1059,7 @@ theorem joint_cpqr_step {k n t : ℕ}
     unfold maxResidual
     rw [dif_pos hunused]
     exact hj0eq
-  have hpos0 : 0 < residualSq A J j0 := by
-    rw [← hmaxeq]
-    exact hmaxpos
+  have hpos0 : 0 < residualSq A J j0 := hmaxeq ▸ hmaxpos
   let s := (unused J).filter fun j =>
     residualSq A J j = maxResidual A J ∧ 0 < residualSq A J j
   have hs : s.Nonempty := by
@@ -1284,9 +1281,7 @@ theorem joint_cpqr_step_tight {k n t : ℕ}
     unfold maxResidual
     rw [dif_pos hunused]
     exact hj0eq
-  have hpos0 : 0 < residualSq A J j0 := by
-    rw [← hmaxeq]
-    exact hmaxpos
+  have hpos0 : 0 < residualSq A J j0 := hmaxeq ▸ hmaxpos
   let s := (unused J).filter fun j =>
     residualSq A J j = maxResidual A J ∧ 0 < residualSq A J j
   have hs : s.Nonempty := by
@@ -3578,7 +3573,7 @@ lemma fixedCodimProd_le_pow {k r t : ℕ} (_hr : 1 ≤ r) (_ht2 : 2 ≤ t) (htk 
   have hprod :
       ∏ i ∈ Icc 1 r, ((k : ℝ) - (t : ℕ) + (i : ℕ)) ≤
         ∏ i ∈ Icc 1 r, ((k : ℝ) + r) := by
-    refine prod_le_prod ?_ ?_
+    refine prod_le_prod₀ ?_ ?_
     · intro i hi
       have hi1 : (1 : ℕ) ≤ i := (mem_Icc.mp hi).1
       have htk' : (t : ℝ) ≤ k := by exact_mod_cast htk

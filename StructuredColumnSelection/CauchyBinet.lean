@@ -1,3 +1,4 @@
+import PaperLib.LinearAlgebra.Determinant.CauchyBinet
 import StructuredColumnSelection.PrincipalColumns
 
 /-!
@@ -121,58 +122,9 @@ theorem det_mul_cauchyBinet {k n : ℕ}
     (A * B).det =
       ∑ S : { s : Finset (Fin n) // s.card = k },
         (colsSubmatrix A S.1 S.2).det * (rowsSubmatrix B S.1 S.2).det := by
-  classical
-  rw [det_mul_eq_sum_det_submatrix_mul_prod]
-  have hvanish : ∀ g : Fin k → Fin n, ¬ Injective g →
-      (A.submatrix id g).det * ∏ i, B (g i) i = 0 := by
-    intro g hg
-    rw [not_injective_iff] at hg
-    obtain ⟨a, b, hab, hne⟩ := hg
-    rw [Matrix.det_zero_of_column_eq hne (fun _ => by simp [Matrix.submatrix_apply, hab]),
-      zero_mul]
-  have hfilter :
-      ∑ g : Fin k → Fin n, (A.submatrix id g).det * ∏ i, B (g i) i =
-        ∑ g ∈ univ.filter Injective,
-          (A.submatrix id g).det * ∏ i, B (g i) i := by
-    refine (sum_subset (filter_subset _ _) ?_).symm
-    intro g _ hg
-    exact hvanish g (by simpa [mem_filter] using hg)
-  rw [hfilter]
-  have hfiber :
-      ∑ S : { s : Finset (Fin n) // s.card = k },
-          (colsSubmatrix A S.1 S.2).det * (rowsSubmatrix B S.1 S.2).det =
-        ∑ S : { s : Finset (Fin n) // s.card = k },
-          ∑ π : Perm (Fin k),
-            (A.submatrix id fun j => S.1.orderEmbOfFin S.2 (π j)).det *
-              ∏ i, B (S.1.orderEmbOfFin S.2 (π i)) i := by
-    refine Fintype.sum_congr _ _ fun S => ?_
-    simpa [colsSubmatrix, rowsSubmatrix] using (fiberSum A B (S.1.orderEmbOfFin S.2)).symm
-  rw [hfiber, ← Fintype.sum_sigma']
-  refine (Finset.sum_bij
-      (fun p _ => fun j => p.1.1.orderEmbOfFin p.1.2 (p.2 j))
-      ?hi ?inj ?surj ?eq).symm
-  · intro p _
-    refine mem_filter.mpr ⟨mem_univ _, ?_⟩
-    intro a b hab
-    exact p.2.injective ((p.1.1.orderEmbOfFin p.1.2).injective hab)
-  · rintro ⟨⟨S1, hS1⟩, π1⟩ _ ⟨⟨S2, hS2⟩, π2⟩ _ heq
-    have hSeq : S1 = S2 := by
-      rw [← image_comp_orderEmb S1 hS1 π1, ← image_comp_orderEmb S2 hS2 π2, heq]
-    subst hSeq
-    have hπ : π1 = π2 := by
-      refine Equiv.ext fun a => ?_
-      have h3 := congrFun heq a
-      exact Fin.ext
-        ((orderEmbOfFin_eq_orderEmbOfFin_iff (h := hS1) (h' := hS2)).mp h3)
-    subst hπ
-    rfl
-  · intro g hg
-    rw [mem_filter] at hg
-    refine ⟨⟨⟨image g univ, card_image_univ hg.2⟩, imagePerm hg.2⟩, mem_univ _, ?_⟩
-    funext j
-    exact imagePerm_spec hg.2 j
-  · intro _ _
-    rfl
+  rw [Matrix.det_mul_eq_sum_powersetCard_fin]
+  let e : Set.powersetCard (Fin n) k ≃ {S : Finset (Fin n) // S.card = k} := Equiv.refl _
+  exact Fintype.sum_equiv e _ _ fun _ => rfl
 
 /-- Cauchy–Binet indexed by `powersetCard`, with a vacuous `dite` on cardinality. -/
 theorem det_mul_cauchyBinet_powersetCard {k n : ℕ}

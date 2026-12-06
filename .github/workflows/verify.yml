@@ -15,8 +15,16 @@ jobs:
 
       - uses: leanprover/lean-action@v1
         with:
-          build: true
-          use-mathlib-cache: true
+          auto-config: false
+          build: false
+          use-mathlib-cache: false
+
+      # Both mathlib and FormalPapers provide an executable named "cache".
+      - name: Fetch the pinned mathlib cache
+        run: lake exe mathlib/cache get
+
+      - name: Build the column-selection library
+        run: lake build
 
       - name: Lean hygiene
         run: python3 scripts/check_lean_hygiene.py
