@@ -1,3 +1,4 @@
+import StructuredColumnSelection.PaperLibBridge.SpectralSelection
 import StructuredColumnSelection.PaperLibBridge.VolumeExpectation
 import StructuredColumnSelection.EqualEnergyPivot
 import StructuredColumnSelection.WideIncoherent
@@ -1441,5 +1442,20 @@ theorem milestoneD_paperlib_actual_inv_trace_markov {k n : ℕ}
       (fun J => t < selectedInvTrace A J), volumeWeight A J ≤
         t⁻¹ * ((k : ℝ) * ((n : ℝ) - k + 1)) :=
   paperlib_volume_inv_trace_markov A hA ht
+
+/-- Polynomial inverse energy for the repository's CPQR set on an equal-volume frame. -/
+theorem milestoneE_cpqr_inverse_energy_le_of_equalVolumeBases {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A) (heq : EqualVolumeBases A)
+    (x : Fin (cpqrSet A).card → ℝ) :
+    vecEnergy x ≤ (1 + (k : ℝ) * (n - k : ℕ)) *
+      vecEnergy (selectedCols A (cpqrSet A) *ᵥ x) :=
+  cpqr_inverse_energy_le_of_equalVolumeBases A hA heq x
+
+/-- The equal-volume class has unbounded rank and codimension and permits singular bases. -/
+theorem milestoneE_equalVolumeRows_with_singular_minor (k : ℕ) (hk : 2 ≤ k) :
+    ∃ A : Matrix (Fin k) (Fin ((k + 1) + (k + 1))) ℝ,
+      OrthogonalRows A ∧ EqualVolumeBases A ∧
+      ∃ e : Fin k ↪ Fin ((k + 1) + (k + 1)), (A.submatrix id e).det = 0 :=
+  exists_equalVolumeRows_with_singular_minor k hk
 
 end StructuredColumnSelection

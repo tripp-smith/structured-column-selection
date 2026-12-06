@@ -39,6 +39,21 @@ the actual inverse-trace expectation and its Markov tail. Equality
 requires full support. The canonical original-SPEC ledger records the
 separate adjugate identity, which includes singular terms.
 
+### Equal-volume CPQR
+
+The static hypothesis equates the absolute determinants of all
+nonsingular maximal column minors. The existing full-rank CPQR theorem
+makes its selected block a maximizing basis on this class. A one-column
+Cramer exchange applies to every maximizing basis, including ties.
+The inverse trace is at most `k + k (n-k)`. The existing trace shift
+then gives squared inverse energy at most `1 + k (n-k)` for
+`cpqrSet A`.
+
+The structured family takes two copies of `[I | 1]` and whitens the
+rows. Total unimodularity fixes the volume of every nonsingular maximal
+minor before whitening. A maximal subset with two identical columns
+gives singular support for every rank at least two.
+
 ## Original-SPEC obligation ledger
 
 This is the canonical reading of SPEC §16 and §19. A later phase note does
@@ -51,7 +66,7 @@ not close an open row. Historical thread entries below are delivery logs.
 | C. Finite inverse-Gram identity | closed as the adjugate sum | `milestoneC_adjugate_sum`, `milestoneC_inverse_gram_expectation` | a naive inverse that drops singular blocks |
 | D. All-frame actual inverse expectation | the unconditional equality is false | `milestoneD_actual_expectation_equality_obstruction`, the inequality `milestoneD_actual_expected_inv_trace_le`, and `milestoneD_actual_inverse_energy_good_mass` | the original boxed equality |
 | D. Efficient reverse sampler | closed as a finite kernel law | `milestoneD_reverse_sampler_law` | a claim that Python draws are formally extracted |
-| E outcome 1. Polynomial CPQR bound for every orthogonal-row matrix | open | a `Theorems.lean` statement whose hypotheses are only row orthogonality and whose bound is polynomial in `n` and `k` | `4^k` trace, binomial `C(n,k)`, `k = 1`, `k = 2`, bidiagonal `U`, column budget, or `MinDimLe` |
+| E outcome 1. Polynomial CPQR bound for every orthogonal-row matrix | refuted | `milestoneE_cpqr_no_joint_polynomial` rules out the universal positive statement | maximum-volume bases and conditional CPQR bounds use a different selector or additional hypotheses |
 | E outcome 2. Machine-checked counterexample past the named polynomial | closed | `milestoneE_wide_adverse_family`, `milestoneE_cpqr_no_joint_polynomial`, and `milestoneE_cpqr_named_polynomial_obstruction`: for every `m ≥ 2`, exact `AAᵀ = I`, CPQR set equal to the leading prefix, image energy `1`, and `‖x‖² ≥ ((2m/3)(4/3)^(m-1))²`; for every `d` and `C > 0`, `C(n+k+1)^{2d} ‖A_J x‖² < ‖x‖²`; and the `d = 4`, `C = 1` case `max(n³, k³, (k(n-k+1))²)² ‖A_J x‖² < ‖x‖²` | `frame38` (kills only `C = 1`; about `4.37` against `512`), the float `4×12` record, and scalar crossings with `frame_certified = False` |
 | E outcome 3. That counterexample plus a weaker static class with a polynomial theorem | open | outcome 2 together with a class read from `A` alone | Path 3 `milestoneE_cpqr_inv_energy_le_of_minDim`, which has no named-polynomial counterexample beside it |
 | F. CSSP perturbation bridge | closed | `milestoneF_cssp_spectral` and `milestoneF_cssp_frobenius`: for `A = U S Qᵀ + E` with `Qᵀ Q = 1` and invertible `Q_J`, `‖A - A_J T‖ ≤ (1 + ‖Q_J⁻¹‖₂) ‖E‖` in spectral norm and in Frobenius norm, with `T = (Q_Jᵀ)⁻¹ Qᵀ` and the same spectral coefficient on the right | a truncated-SVD construction, or starting F before an E row closes |

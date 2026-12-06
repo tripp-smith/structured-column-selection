@@ -14,6 +14,12 @@ bridge compares the finite laws and uses coordinate-response residuals
 to recover the inverse-trace expectation. See the phase contracts in
 [RESEARCH.md](RESEARCH.md#paperlib-integration).
 
+The all-frame CPQR target is refuted by
+`milestoneE_cpqr_no_joint_polynomial`. The equal-volume phase targets
+`milestoneE_cpqr_inverse_energy_le_of_equalVolumeBases` for the
+repository's greedy selector and an unbounded family with singular
+subsets. The full verification gate controls the phase status.
+
 
 This is the working memory for the next agent or human. It records
 what was proved, what was only observed, which proof attempts stalled,

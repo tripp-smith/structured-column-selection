@@ -123,3 +123,5 @@ Public structural theorems may depend only on `propext`,
 #print axioms StructuredColumnSelection.milestoneD_paperlib_actual_expected_inv_trace_le
 #print axioms StructuredColumnSelection.milestoneD_paperlib_actual_expected_inv_trace_eq
 #print axioms StructuredColumnSelection.milestoneD_paperlib_actual_inv_trace_markov
+#print axioms StructuredColumnSelection.milestoneE_cpqr_inverse_energy_le_of_equalVolumeBases
+#print axioms StructuredColumnSelection.milestoneE_equalVolumeRows_with_singular_minor

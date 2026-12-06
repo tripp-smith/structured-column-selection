@@ -784,3 +784,10 @@ example {k n : ℕ} (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A) :
     ∑ J ∈ (univ : Finset (Fin n)).powersetCard k, volumeWeight A J * selectedInvTrace A J ≤
       (k : ℝ) * ((n : ℝ) - k + 1) :=
   milestoneD_paperlib_actual_expected_inv_trace_le A hA
+
+example {k n : ℕ} (A : Matrix (Fin k) (Fin n) ℝ)
+    (hA : OrthogonalRows A) (heq : EqualVolumeBases A)
+    (x : Fin (cpqrSet A).card → ℝ) :
+    vecEnergy x ≤ (1 + (k : ℝ) * (n - k : ℕ)) *
+      vecEnergy (selectedCols A (cpqrSet A) *ᵥ x) :=
+  milestoneE_cpqr_inverse_energy_le_of_equalVolumeBases A hA heq x
