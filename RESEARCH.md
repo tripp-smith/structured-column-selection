@@ -72,6 +72,22 @@ rational masses and the **NUMERICALLY OBSERVED** exponents from a
 seeded frame. The output lists the number of fit points and omits a
 fit when there are too few observations.
 
+### Approximate and conditioned frames
+
+**PROVED** in focused Lean checks. For a full-row-rank frame the
+normalized inverse row-Gram expectation is at most
+`(n-k+1)(AAᵀ)⁻¹` in positive-semidefinite order. Full support gives
+equality. The Gram defect bound gives a deviation of at most
+`(n-k+1) ε/(1-ε)` in the full-support case.
+
+The singular-value extension compares an eigenvalue of the row Gram with
+the identity and rescales the relative volume-sampling threshold.
+The `ColumnSamplingSVD` application uses its own with-replacement
+distribution and reweighted columns to construct a panel satisfying
+the approximate-frame hypothesis. The two sampling laws have separate
+hypotheses. Run `python3 -m experiments.approx_frame_sanity` for the
+exact original case, a rescaled case and a strict support case.
+
 ## Original-SPEC obligation ledger
 
 This is the canonical reading of SPEC §16 and §19. A later phase note does

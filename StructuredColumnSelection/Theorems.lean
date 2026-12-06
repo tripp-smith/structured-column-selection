@@ -1,3 +1,4 @@
+import StructuredColumnSelection.ApproxFrame.VolumeSampling
 import StructuredColumnSelection.Probability.SigmaMinTail
 import StructuredColumnSelection.PaperLibBridge.SpectralSelection
 import StructuredColumnSelection.PaperLibBridge.VolumeExpectation
@@ -1489,5 +1490,52 @@ theorem milestoneD_sigmaMin_parseval_good_mass {k n : ℕ} (hk : 1 ≤ k)
     1 - δ ≤ (Aᵀ.volumeSamplingPMF hdet).toMeasure.real
       {S | t ≤ (Aᵀ.rowSetSubmatrix S).singularValue (k - 1)} :=
   sigmaMin_parseval_good_mass hk A hA hδ
+
+open scoped MatrixOrder in
+theorem milestoneD_normalizedRowInvExpectation_le {k n : ℕ} (A : Matrix (Fin k) (Fin n) ℝ)
+    (hA : 0 < (A * Aᵀ).det) :
+    normalizedRowInvExpectation A ≤
+      ((n + 1 - k : ℕ) : ℝ) • (A * Aᵀ)⁻¹ :=
+  normalizedRowInvExpectation_le A hA
+
+theorem milestoneD_normalizedRowInvExpectation_eq_of_fullSupport {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ)
+    (hfull : ∀ J : Finset (Fin n), J.card = k → volumeWeight A J ≠ 0) :
+    normalizedRowInvExpectation A =
+      ((n + 1 - k : ℕ) : ℝ) • (A * Aᵀ)⁻¹ :=
+  normalizedRowInvExpectation_eq_of_fullSupport A hfull
+
+theorem milestoneD_normalizedRowInvExpectation_perturbation_of_fullSupport {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : (A * Aᵀ).det ≠ 0)
+    (hfull : ∀ J : Finset (Fin n), J.card = k → volumeWeight A J ≠ 0)
+    {ε : ℝ} (hε : ε < 1) (hclose : ApproxOrthogonalRows A ε) :
+    spectralNorm (normalizedRowInvExpectation A -
+      ((n + 1 - k : ℕ) : ℝ) • (1 : Matrix (Fin k) (Fin k) ℝ)) ≤
+        ((n + 1 - k : ℕ) : ℝ) * (ε / (1 - ε)) :=
+  normalizedRowInvExpectation_perturbation_of_fullSupport A hA hfull hε hclose
+
+theorem milestoneD_approxFrame_sigmaMin_ge {k n : ℕ} (A : Matrix (Fin k) (Fin n) ℝ)
+    (hk : 1 ≤ k) {ε : ℝ} (he : ε < 1) (hA : ApproxOrthogonalRows A ε) :
+    Real.sqrt (1 - ε) ≤ Aᵀ.singularValue (k - 1) :=
+  approxFrame_sigmaMin_ge A hk he hA
+
+open MeasureTheory in
+theorem milestoneD_approxFrame_volume_good_mass {k n : ℕ} (A : Matrix (Fin k) (Fin n) ℝ)
+    (hk : 1 ≤ k) {ε δ : ℝ} (he : ε < 1) (hA : ApproxOrthogonalRows A ε) (hδ : 0 < δ) :
+    let hp := (Real.sqrt_pos.2 (sub_pos.2 he)).trans_le (approxFrame_sigmaMin_ge A hk he hA)
+    let hdet := Matrix.det_transpose_mul_self_pos_of_singularValue_min_pos hk hp
+    let t := Real.sqrt (1 - ε) * Real.sqrt (δ / ((k : ℝ) * ((n : ℝ) - k + 1)))
+    1 - δ ≤ (Aᵀ.volumeSamplingPMF hdet).toMeasure.real
+      {S | t ≤ (Aᵀ.rowSetSubmatrix S).singularValue (k - 1)} :=
+  approxFrame_volume_good_mass A hk he hA hδ
+
+open MeasureTheory in
+theorem milestoneD_conditionedFrame_volume_good_mass {k n : ℕ} (A : Matrix (Fin k) (Fin n) ℝ)
+    {κ δ : ℝ} (hκ : 0 < κ) (hA : WellConditionedRows A κ) (hδ : 0 < δ) :
+    let hdet := Matrix.det_transpose_mul_self_pos_of_singularValue_min_pos hA.1 hA.2.1
+    let t := Aᵀ.singularValue 0 / κ * Real.sqrt (δ / ((k : ℝ) * ((n : ℝ) - k + 1)))
+    1 - δ ≤ (Aᵀ.volumeSamplingPMF hdet).toMeasure.real
+      {S | t ≤ (Aᵀ.rowSetSubmatrix S).singularValue (k - 1)} :=
+  conditionedFrame_volume_good_mass A hκ hA hδ
 
 end StructuredColumnSelection

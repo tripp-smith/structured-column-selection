@@ -791,3 +791,8 @@ example {k n : ℕ} (A : Matrix (Fin k) (Fin n) ℝ)
     vecEnergy x ≤ (1 + (k : ℝ) * (n - k : ℕ)) *
       vecEnergy (selectedCols A (cpqrSet A) *ᵥ x) :=
   milestoneE_cpqr_inverse_energy_le_of_equalVolumeBases A hA heq x
+
+open scoped MatrixOrder in
+example {k n : ℕ} (A : Matrix (Fin k) (Fin n) ℝ) (hA : 0 < (A * Aᵀ).det) :
+    normalizedRowInvExpectation A ≤ ((n + 1 - k : ℕ) : ℝ) • (A * Aᵀ)⁻¹ :=
+  milestoneD_normalizedRowInvExpectation_le A hA
