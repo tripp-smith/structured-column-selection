@@ -107,13 +107,17 @@ def volume_sample(rows, k=None, *, seed=0, max_proposals=1000000, n_columns=None
     growth or random-bit complexity. Python random.Random is a seeded source,
     not a cryptographic or formally extracted source of independent uniforms.
     """
-    if not isinstance(seed, int) or not isinstance(max_proposals, int) or max_proposals < 0:
-        raise ValueError("integer seed and nonnegative proposal budget required")
     a, dimension, n = _frame(rows, n_columns)
     if k is None:
         k = dimension
     if not isinstance(k, int) or k != dimension:
         raise ValueError("sample size must equal the orthonormal row count")
+    return _sample_panel(a, dimension, n, k, seed, max_proposals)
+
+
+def _sample_panel(a, k, n, panel_size, seed, max_proposals):
+    if not isinstance(seed, int) or not isinstance(max_proposals, int) or max_proposals < 0:
+        raise ValueError("integer seed and nonnegative proposal budget required")
     lower = [[Fraction(i == j) for j in range(k)] for i in range(k)]
     diagonal = [Fraction(1) for _ in range(k)]
     retained = list(range(n))
@@ -137,11 +141,11 @@ def volume_sample(rows, k=None, *, seed=0, max_proposals=1000000, n_columns=None
                             'exact_rational_transitions_and_inverse_trace' if status == 'success'
                             else 'uncertified_budget_exhaustion')
 
-    if k == 0:
+    if k == 0 and panel_size == 0:
         retained = []
         return result('success')
 
-    while len(retained) > 2 * k:
+    while len(retained) > max(2 * k, panel_size):
         if proposals >= max_proposals:
             return result('budget_exhausted')
         proposals += 1
@@ -163,7 +167,7 @@ def volume_sample(rows, k=None, *, seed=0, max_proposals=1000000, n_columns=None
         retained[position] = retained[-1]
         retained.pop()
 
-    if len(retained) == k:
+    if len(retained) == panel_size:
         return result('success')
     # Only at most 2k columns remain. This is A_Sᵀ G_S^{-1} A_S,
     # a projection Gram, not an explicitly formed inverse of G_S.
@@ -172,7 +176,7 @@ def volume_sample(rows, k=None, *, seed=0, max_proposals=1000000, n_columns=None
     solutions = [_solve(lower, diagonal, column) for column in columns]
     solves += len(columns)
     projection = [[_dot(column, solution) for solution in solutions] for column in columns]
-    while len(retained) > k:
+    while len(retained) > panel_size:
         if proposals >= max_proposals:
             return result('budget_exhausted')
         weights = [1 - projection[i][i] for i in range(len(retained))]

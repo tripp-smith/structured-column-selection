@@ -1,5 +1,9 @@
 # Research checkpoint (2026-08-16)
 
+See the [PaperLib follow-up verification plan](RESEARCH.md#paperlib-follow-up-verification-plan)
+for the entrywise comparison, pivot compatibility, structured probability
+claims, executable hybrid, and foundation substitution decisions.
+
 Current audit correction (2026-10-24): C/D historical completion labels mean
 adjugate cores, not the unconditional actual-inverse equality (false).
 The original-SPEC obligation ledger is the table at the top of `RESEARCH.md`.
