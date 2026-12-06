@@ -8,12 +8,12 @@ under orthogonal-row structure (`A Aᵀ = I`) for Simons Workshop Problem 4.1.
 Machine-checked randomized quasi-optimal column selection for the
 orthogonal-row case of Simons Problem 4.1.
 
-The [PaperLib toolchain migration](https://github.com/tripp-smith/structured-column-selection/pull/66)
-is in progress. The compatibility baseline
-at `6e51cdb` has 103 audited milestone theorems and 230 Python tests.
-The migration contract and verification gates are in [RESEARCH.md](RESEARCH.md#paperlib-integration).
-The next milestones cover the finite volume law, the least-squares
-expectation, and a polynomial bound for CPQR on equal-volume bases.
+The PaperLib integration has a CI-verified polynomial bound for CPQR
+on orthogonal-row frames whose nonsingular maximal minors have equal
+absolute determinant. The selected block has squared inverse norm at
+most `1 + k(n-k)`. An unbounded family with singular subsets witnesses
+the structural class. See [the spectral selection PR](https://github.com/tripp-smith/structured-column-selection/pull/69)
+and [the research ledger](RESEARCH.md#original-spec-obligation-ledger).
 
 The current reverse-sampling phase supplies an exact rational executable
 sampler alongside the all-real finite kernel theorem. Python/RNG extraction
