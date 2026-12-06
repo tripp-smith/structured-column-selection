@@ -1698,7 +1698,7 @@ theorem milestoneE_sigmaMin_basis_ge_of_equalVolumeBases {k n : ℕ} (hk : 1 ≤
     (J : Finset (Fin n)) (hJ : J.card = k) (hdet : (colsSubmatrix A J hJ).det ≠ 0) :
     (Real.sqrt (1 + (k : ℝ) * (n - k : ℕ)))⁻¹ ≤
       (colsSubmatrix A J hJ).singularValue (k - 1) :=
-  sigmaMin_basis_ge_of_equalVolumeBases hk A hA heq J hJ hB
+  sigmaMin_basis_ge_of_equalVolumeBases hk A hA heq J hJ hdet
 
 open MeasureTheory in
 theorem milestoneD_sigmaMin_volume_bad_mass_eq_zero_of_equalVolumeBases {k n : ℕ} (hk : 1 ≤ k)

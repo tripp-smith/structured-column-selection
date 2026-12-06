@@ -890,7 +890,7 @@ example {k n : ℕ} (hk : 1 ≤ k)
     (J : Finset (Fin n)) (hJ : J.card = k) (hdet : (colsSubmatrix A J hJ).det ≠ 0) :
     (Real.sqrt (1 + (k : ℝ) * (n - k : ℕ)))⁻¹ ≤
       (colsSubmatrix A J hJ).singularValue (k - 1) :=
-  milestoneE_sigmaMin_basis_ge_of_equalVolumeBases hk A hA heq J hJ hB
+  milestoneE_sigmaMin_basis_ge_of_equalVolumeBases hk A hA heq J hJ hdet
 
 open MeasureTheory in
 example {k n : ℕ} (hk : 1 ≤ k)
