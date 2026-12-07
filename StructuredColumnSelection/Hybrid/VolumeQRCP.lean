@@ -381,6 +381,56 @@ private theorem reverseEndpointMass_nonneg' {k n : ℕ} (A : Matrix (Fin k) (Fin
     exact sum_nonneg fun j _ => mul_nonneg (reverseDeleteProb_nonneg A S j) (ih _)
 
 open Classical in
+/-- The stopped-panel bound applies to any coefficient-certified refinement.
+Panels on which refinement fails are charged at their exact endpoint mass. -/
+theorem certified_refinement_good_mass {k n m : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A)
+    (hkm : k ≤ m) (hmn : m ≤ n) (select : Finset (Fin n) → Option (Finset (Fin n)))
+    (hcert : ∀ {H J}, H.card = m → select H = some J →
+      J.card = k ∧ J ⊆ H ∧ ∀ j ∈ H, ∃ c : J → ℝ,
+        (∀ i, |c i| ≤ 1) ∧ A.col j = ∑ i : J, c i • A.col i.1)
+    {δ : ℝ} (hδ : 0 < δ) :
+    let panels := (univ : Finset (Fin n)).powersetCard m
+    let t := ((k : ℝ) * ((n + 1 - k : ℕ) : ℝ)) / δ
+    let w := reverseEndpointMass A (n - m) univ
+    1 - δ - (∑ H ∈ panels.filter (fun H => select H = none), w H) ≤
+      ∑ H ∈ panels.filter (fun H => match select H with
+        | none => False
+        | some J => ∀ y : Fin k → ℝ,
+          vecEnergy y ≤ (t * (1 + (k : ℝ) * ((m - k : ℕ) : ℝ))) *
+            vecEnergy ((selectedCols A J)ᵀ *ᵥ y)), w H := by
+  classical
+  intro panels t w
+  have ht : 0 ≤ t := by dsimp only [t]; positivity
+  apply sub_le_iff_le_add.mpr
+  refine (reverse_stopped_panel_good_mass A hA hkm hmn hδ).trans ?_
+  simp only [Finset.sum_filter, ← Finset.sum_add_distrib]
+  refine sum_le_sum fun H hH => ?_
+  have hc : H.card = m := (mem_powersetCard.mp hH).2
+  have hw : 0 ≤ w H := reverseEndpointMass_nonneg' A (n - m) univ H
+  change (if ∀ y : Fin k → ℝ, vecEnergy y ≤ t * retainedTransposeEnergy A H y
+    then w H else 0) ≤ _
+  cases hs : select H with
+  | none =>
+    simp only [ite_false, ite_true, zero_add]
+    split_ifs <;> first | exact le_rfl | exact hw
+  | some J =>
+    obtain ⟨hJ, hsub, hinterp⟩ := hcert hc hs
+    simp only [reduceCtorEq, ite_false, add_zero]
+    by_cases hg : ∀ y : Fin k → ℝ, vecEnergy y ≤ t * retainedTransposeEnergy A H y
+    · have hgood (y : Fin k → ℝ) :
+          vecEnergy y ≤ (t * (1 + (k : ℝ) * ((m - k : ℕ) : ℝ))) *
+            vecEnergy ((selectedCols A J)ᵀ *ᵥ y) := by
+        have hpanel := retainedTransposeEnergy_le_of_interpolation A hsub hinterp y
+        have hfactor : 1 + (J.card : ℝ) * ((H.card - J.card : ℕ) : ℝ) =
+            1 + (k : ℝ) * ((m - k : ℕ) : ℝ) := by rw [hJ, hc]
+        rw [hfactor] at hpanel
+        exact (hg y).trans (by simpa only [mul_assoc] using mul_le_mul_of_nonneg_left hpanel ht)
+      rw [ite_eq_left hg, ite_eq_left hgood]
+    · rw [ite_eq_right hg]
+      split_ifs <;> first | exact hw | exact le_rfl
+
+open Classical in
 /-- Sampling a panel and refining by maximum volume has a polynomial
 inverse-energy guarantee on the Gram of the retained square block. -/
 theorem hybrid_volume_refinement_good_mass {k n m : ℕ}

@@ -1733,4 +1733,23 @@ theorem milestoneE_exists_paperlibQR_following_cpqr {k n : ℕ}
         residualSq A (cpqrIterate A i) (cpqrChosen A hA i i.isLt)) :=
   exists_paperlibQR_following_cpqr A hA
 
+open Classical in
+theorem milestoneD_certified_refinement_good_mass {k n m : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A)
+    (hkm : k ≤ m) (hmn : m ≤ n) (select : Finset (Fin n) → Option (Finset (Fin n)))
+    (hcert : ∀ {H J}, H.card = m → select H = some J →
+      J.card = k ∧ J ⊆ H ∧ ∀ j ∈ H, ∃ c : J → ℝ,
+        (∀ i, |c i| ≤ 1) ∧ A.col j = ∑ i : J, c i • A.col i.1)
+    {δ : ℝ} (hδ : 0 < δ) :
+    let panels := (univ : Finset (Fin n)).powersetCard m
+    let t := ((k : ℝ) * ((n + 1 - k : ℕ) : ℝ)) / δ
+    let w := reverseEndpointMass A (n - m) univ
+    1 - δ - (∑ H ∈ panels.filter (fun H => select H = none), w H) ≤
+      ∑ H ∈ panels.filter (fun H => match select H with
+        | none => False
+        | some J => ∀ y : Fin k → ℝ,
+          vecEnergy y ≤ (t * (1 + (k : ℝ) * ((m - k : ℕ) : ℝ))) *
+            vecEnergy ((selectedCols A J)ᵀ *ᵥ y)), w H :=
+  certified_refinement_good_mass A hA hkm hmn select hcert hδ
+
 end StructuredColumnSelection

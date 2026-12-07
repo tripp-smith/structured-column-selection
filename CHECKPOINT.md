@@ -1,5 +1,10 @@
 # Research checkpoint (2026-08-16)
 
+**PROVED**. `milestoneD_certified_refinement_good_mass` covers partial
+coefficient-certified refinements of the ideal stopped volume law. It
+deducts the mass of failed refinements from the conditioning guarantee.
+See the [proof contract](RESEARCH.md#hybrid-certificate-probability-transfer).
+
 **PROVED**. `milestoneE_exists_paperlibQR_following_cpqr` supplies a
 PaperLib factorization for the actual least-index order on orthogonal-row
 frames. Every prefix and squared diagonal agrees with the local CPQR.

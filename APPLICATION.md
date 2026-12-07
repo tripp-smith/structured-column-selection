@@ -22,6 +22,13 @@ Python uses seeded randomness and exact rational arithmetic. See
 `tests/test_hybrid.py` for the independent deletion-ratio and reconstruction
 checks.
 
+Under the ideal stopped-panel law, the coefficient certificate transfers
+the panel conditioning bound to any successful refinement. The
+good-output mass is at least `1 - δ - β`, where `β` is the probability
+of refinement failure under that law. A probability bound for exhausting
+the proposal budget before drawing a panel is a separate question.
+See [the Lean contract](RESEARCH.md#hybrid-certificate-probability-transfer).
+
 The PaperLib comparison includes three reproducible checks.
 
 - `python3 experiments/sigma_min_tail.py` runs the tail census

@@ -958,3 +958,50 @@ example (k : ℕ) :
   refine ⟨π, Q, R, hQR, ?_⟩
   have hc := (cpqrSet A).eq_univ_of_card (by simpa using cpqrSet_card_eq A hA)
   exact (hprefix k le_rfl).trans hc
+
+open Classical in
+example {k n m : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A)
+    (hkm : k ≤ m) (hmn : m ≤ n) (select : Finset (Fin n) → Option (Finset (Fin n)))
+    (hcert : ∀ {H J}, H.card = m → select H = some J →
+      J.card = k ∧ J ⊆ H ∧ ∀ j ∈ H, ∃ c : J → ℝ,
+        (∀ i, |c i| ≤ 1) ∧ A.col j = ∑ i : J, c i • A.col i.1)
+    {δ : ℝ} (hδ : 0 < δ) :
+    let panels := (univ : Finset (Fin n)).powersetCard m
+    let t := ((k : ℝ) * ((n + 1 - k : ℕ) : ℝ)) / δ
+    let w := reverseEndpointMass A (n - m) univ
+    1 - δ - (∑ H ∈ panels.filter (fun H => select H = none), w H) ≤
+      ∑ H ∈ panels.filter (fun H => match select H with
+        | none => False
+        | some J => ∀ y : Fin k → ℝ,
+          vecEnergy y ≤ (t * (1 + (k : ℝ) * ((m - k : ℕ) : ℝ))) *
+            vecEnergy ((selectedCols A J)ᵀ *ᵥ y)), w H :=
+  milestoneD_certified_refinement_good_mass A hA hkm hmn select hcert hδ
+
+open Classical in
+-- A refinement that always reports failure returns no good mass.
+example {k n m : ℕ} (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A)
+    (hkm : k ≤ m) (hmn : m ≤ n) {δ : ℝ} (hδ : 0 < δ) :
+    1 - δ - (∑ H ∈ (univ : Finset (Fin n)).powersetCard m,
+      reverseEndpointMass A (n - m) univ H) ≤ 0 := by
+  have h := milestoneD_certified_refinement_good_mass A hA hkm hmn (fun _ => none)
+    (by intro H J _ h; cases h) hδ
+  simpa using h
+
+open Classical in
+-- A total certified refiner incurs no failure deduction.
+example {k n m : ℕ} (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A)
+    (hkm : k ≤ m) (hmn : m ≤ n) (select : Finset (Fin n) → Finset (Fin n))
+    (hcert : ∀ H, H.card = m →
+      (select H).card = k ∧ select H ⊆ H ∧ ∀ j ∈ H, ∃ c : select H → ℝ,
+        (∀ i, |c i| ≤ 1) ∧ A.col j = ∑ i : select H, c i • A.col i.1)
+    {δ : ℝ} (hδ : 0 < δ) :
+    let t := ((k : ℝ) * ((n + 1 - k : ℕ) : ℝ)) / δ
+    1 - δ ≤ ∑ H ∈ ((univ : Finset (Fin n)).powersetCard m).filter
+      (fun H => ∀ y : Fin k → ℝ, vecEnergy y ≤
+        (t * (1 + (k : ℝ) * ((m - k : ℕ) : ℝ))) *
+          vecEnergy ((selectedCols A (select H))ᵀ *ᵥ y)),
+      reverseEndpointMass A (n - m) univ H := by
+  have h := milestoneD_certified_refinement_good_mass A hA hkm hmn
+    (fun H => some (select H)) (by intro H J hc hs; cases hs; exact hcert H hc) hδ
+  simpa using h
