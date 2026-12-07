@@ -1,5 +1,31 @@
 # Research threads
 
+## Hybrid certificate probability transfer
+
+The acceptance contract is `milestoneD_certified_refinement_good_mass`.
+Under the ideal stopped volume law, a refinement may return a size-`k`
+subset with coefficient magnitudes at most one, or report failure.
+The existing panel threshold must transfer to the certified output with
+the same energy factor. The lower bound on good-output mass must deduct
+the actual mass of panels where refinement reports failure. Verify the
+full public type and both failure and success specializations.
+
+The transfer compares the panel and output events one endpoint at a
+time. A good panel with a certified output transfers by the interpolation
+energy estimate. A good panel without an output contributes at most its
+own mass to the failure deduction. The result allows any refinement
+rule satisfying the certificate, including local exchanges.
+
+With `β` the mass of failed refinements and `δ > 0` the panel failure
+allowance, the good certified output has mass at least `1 - δ - β`.
+The squared inverse-energy factor is
+`(k (n-k+1) / δ) (1+k(m-k))`. The theorem concerns the ideal stopped
+kernel. Proposal-budget exhaustion before producing a panel needs its
+own probability bound.
+
+[PR #75](https://github.com/tripp-smith/structured-column-selection/pull/75)
+records the checked theorem, public contracts, and delivery evidence.
+
 ## Least-index PaperLib QR compatibility
 
 The acceptance contract is `milestoneE_exists_paperlibQR_following_cpqr`.

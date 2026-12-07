@@ -1,5 +1,17 @@
 # Findings
 
+## Hybrid certificate probability transfer
+
+- **PROVED**. Any refinement of an ideal stopped volume panel that returns
+  a size-`k` subset with exact interpolation coefficients in `[-1,1]`
+  inherits the panel conditioning threshold with the existing energy loss
+  factor. If refinement can fail, subtract its endpoint probability
+  from the lower bound on good-output mass. This covers certification
+  by local exchanges as well as by maximum volume.
+
+The theorem and its failure event are in the
+[research ledger](RESEARCH.md#hybrid-certificate-probability-transfer).
+
 ## Least-index PaperLib QR
 
 - **PROVED**. For every orthogonal-row frame, a PaperLib column-pivoted

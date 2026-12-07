@@ -104,6 +104,10 @@ Do not reopen completed mathematical scope for workflow-only maintenance.
 
 ## 5. Ship
 
+Use [clean-commit-push](../clean-commit-push/SKILL.md), or `ccp`, after
+each delivery gate to organize artifacts, audit the staged changes, and
+publish the approved revision.
+
 Keep commits logical and intentional. Push the phase branch and open a draft
 PR against `main`. Record the PR in README. Merge only when the pre-merge checks
 below pass, repository policy allows it and the user authorized merging.
