@@ -10,7 +10,8 @@ orthogonal-row case of Simons Problem 4.1.
 
 The stopped-volume conditioning guarantee now applies to every certified
 refiner and explicitly accounts for refinement failures. See the
-[hybrid certificate theorem](RESEARCH.md#hybrid-certificate-probability-transfer).
+[hybrid certificate theorem](RESEARCH.md#hybrid-certificate-probability-transfer)
+and [PR #75](https://github.com/tripp-smith/structured-column-selection/pull/75).
 
 The least-index PaperLib QR theorem gives a factorization that agrees
 with every local CPQR pivot, prefix, and squared diagonal on orthogonal-row
