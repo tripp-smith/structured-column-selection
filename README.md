@@ -13,6 +13,11 @@ refiner and explicitly accounts for refinement failures. See the
 [hybrid certificate theorem](RESEARCH.md#hybrid-certificate-probability-transfer)
 and [PR #75](https://github.com/tripp-smith/structured-column-selection/pull/75).
 
+Use the workspace [clean-commit-push skill](.agents/skills/clean-commit-push/SKILL.md)
+as `ccp` after each authorized delivery gate. It keeps local logs and
+recovered scratch files in the ignored `.ccp/` directory and records
+verification on the PR.
+
 The least-index PaperLib QR theorem gives a factorization that agrees
 with every local CPQR pivot, prefix, and squared diagonal on orthogonal-row
 frames. The [research ledger](RESEARCH.md#least-index-paperlib-qr-compatibility)

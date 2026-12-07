@@ -23,6 +23,9 @@ The squared inverse-energy factor is
 kernel. Proposal-budget exhaustion before producing a panel needs its
 own probability bound.
 
+[PR #75](https://github.com/tripp-smith/structured-column-selection/pull/75)
+records the checked theorem, public contracts, and delivery evidence.
+
 ## Least-index PaperLib QR compatibility
 
 The acceptance contract is `milestoneE_exists_paperlibQR_following_cpqr`.
