@@ -25,9 +25,13 @@ checks.
 Under the ideal stopped-panel law, the coefficient certificate transfers
 the panel conditioning bound to any successful refinement. The
 good-output mass is at least `1 - δ - β`, where `β` is the probability
-of refinement failure under that law. A probability bound for exhausting
-the proposal budget before drawing a panel is a separate question.
-See [the Lean contract](RESEARCH.md#hybrid-certificate-probability-transfer).
+of refinement failure under that law. Under fresh ideal random draws, a cap
+of `B = max_proposals` gives a good-output mass of at least
+`1 - δ - β - 2(n-m)/(B+1)` for input width `n` and panel width `m`.
+A returned panel has the ideal conditional distribution whenever the
+probability of completion is positive. The seeded Python API returns a
+single reproducible trajectory. For an empty rank-zero target it succeeds
+immediately. See the [proposal-budget contract](RESEARCH.md#stopped-volume-proposal-budget).
 
 The PaperLib comparison includes three reproducible checks.
 

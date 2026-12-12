@@ -1,3 +1,4 @@
+import StructuredColumnSelection.Hybrid.ProposalBudget
 import StructuredColumnSelection.Probability.StructuredTails
 import StructuredColumnSelection.PaperLibBridge.PivotCompatibility
 import StructuredColumnSelection.Hybrid.VolumeQRCP
@@ -1751,5 +1752,34 @@ theorem milestoneD_certified_refinement_good_mass {k n m : ℕ}
           vecEnergy y ≤ (t * (1 + (k : ℝ) * ((m - k : ℕ) : ℝ))) *
             vecEnergy ((selectedCols A J)ᵀ *ᵥ y)), w H :=
   certified_refinement_good_mass A hA hkm hmn select hcert hδ
+
+theorem milestoneD_stoppedProposalAcceptance_mul_reverseDeleteProb {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (S : Finset (Fin n)) {i : Fin n}
+    (hi : i ∈ S) (hfast : 2 * k < S.card) (hV : 0 < retainedVolume A S) :
+    stoppedProposalAcceptance k S.card * reverseDeleteProb A S i =
+      reverseDeletionScore A S i / (S.card : ℝ) :=
+  stoppedProposalAcceptance_mul_reverseDeleteProb A S hi hfast hV
+
+theorem milestoneD_budgeted_reverse_endpoint_factor {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (m B r : ℕ) (S H : Finset (Fin n)) :
+    budgetedReverseEndpointMass A m B r S H =
+      (1 - stoppedProposalFailure k m B r) * reverseEndpointMass A r S H :=
+  budgeted_reverse_endpoint_factor A m B r S H
+
+theorem milestoneD_budgeted_stopped_missing_mass_le {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A)
+    {m : ℕ} (hkm : k ≤ m) (hmn : m ≤ n) (B : ℕ) :
+    1 - (∑ H : Finset (Fin n), budgetedReverseEndpointMass A m B (n - m) univ H) ≤
+      2 * ((n - m : ℕ) : ℝ) / ((B : ℝ) + 1) :=
+  budgeted_stopped_missing_mass_le A hA hkm hmn B
+
+theorem milestoneD_budgeted_stopped_event_mass_ge {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A)
+    {m : ℕ} (hkm : k ≤ m) (hmn : m ≤ n) (B : ℕ)
+    (event : Finset (Finset (Fin n))) :
+    (∑ H ∈ event, reverseEndpointMass A (n - m) univ H) -
+        2 * ((n - m : ℕ) : ℝ) / ((B : ℝ) + 1) ≤
+      ∑ H ∈ event, budgetedReverseEndpointMass A m B (n - m) univ H :=
+  budgeted_stopped_event_mass_ge A hA hkm hmn B event
 
 end StructuredColumnSelection
