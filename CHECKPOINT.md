@@ -1,5 +1,10 @@
 # Research checkpoint (2026-08-16)
 
+**PROVED**. The ideal stopped-volume sampler exhausts a cap of `B`
+proposals with probability at most `2(n-m)/(B+1)` for `k ≤ m ≤ n`.
+The endpoint factorization and its application to certified hybrid outputs
+are in the [proposal-budget ledger](RESEARCH.md#stopped-volume-proposal-budget).
+
 **PROVED**. `milestoneD_certified_refinement_good_mass` covers partial
 coefficient-certified refinements of the ideal stopped volume law. It
 deducts the mass of failed refinements from the conditioning guarantee.

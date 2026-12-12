@@ -1,5 +1,14 @@
 # Findings
 
+## Stopped-volume proposal budget
+
+**PROVED**. All panels have the same completion factor under a finite
+proposal cap. Consequently, whenever completion has positive probability,
+conditioning on completion recovers the uncapped ideal panel law. For
+`n-m` deletions, the probability of exhausting `B` proposals is at most
+`min(1, 2(n-m)/(B+1))`. The bound applies with singular candidate panels.
+See the [proof and exact-rational check](RESEARCH.md#stopped-volume-proposal-budget).
+
 ## Hybrid certificate probability transfer
 
 - **PROVED**. Any refinement of an ideal stopped volume panel that returns

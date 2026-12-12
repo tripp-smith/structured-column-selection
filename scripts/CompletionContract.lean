@@ -1005,3 +1005,56 @@ example {k n m : ℕ} (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A)
   have h := milestoneD_certified_refinement_good_mass A hA hkm hmn
     (fun H => some (select H)) (by intro H J hc hs; cases hs; exact hcert H hc) hδ
   simpa using h
+
+example {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (S : Finset (Fin n)) {i : Fin n}
+    (hi : i ∈ S) (hfast : 2 * k < S.card) (hV : 0 < retainedVolume A S) :
+    stoppedProposalAcceptance k S.card * reverseDeleteProb A S i =
+      reverseDeletionScore A S i / (S.card : ℝ) :=
+  milestoneD_stoppedProposalAcceptance_mul_reverseDeleteProb A S hi hfast hV
+
+example {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (m B r : ℕ) (S H : Finset (Fin n)) :
+    budgetedReverseEndpointMass A m B r S H =
+      (1 - stoppedProposalFailure k m B r) * reverseEndpointMass A r S H :=
+  milestoneD_budgeted_reverse_endpoint_factor A m B r S H
+
+example {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A)
+    {m : ℕ} (hkm : k ≤ m) (hmn : m ≤ n) (B : ℕ) :
+    1 - (∑ H : Finset (Fin n), budgetedReverseEndpointMass A m B (n - m) univ H) ≤
+      2 * ((n - m : ℕ) : ℝ) / ((B : ℝ) + 1) :=
+  milestoneD_budgeted_stopped_missing_mass_le A hA hkm hmn B
+
+example {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A)
+    {m : ℕ} (hkm : k ≤ m) (hmn : m ≤ n) (B : ℕ)
+    (event : Finset (Finset (Fin n))) :
+    (∑ H ∈ event, reverseEndpointMass A (n - m) univ H) -
+        2 * ((n - m : ℕ) : ℝ) / ((B : ℝ) + 1) ≤
+      ∑ H ∈ event, budgetedReverseEndpointMass A m B (n - m) univ H :=
+  milestoneD_budgeted_stopped_event_mass_ge A hA hkm hmn B event
+
+-- End-to-end guarantee with both proposal exhaustion and refinement failure.
+open Classical in
+example {k n m : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A)
+    (hkm : k ≤ m) (hmn : m ≤ n) (select : Finset (Fin n) → Option (Finset (Fin n)))
+    (hcert : ∀ {H J}, H.card = m → select H = some J →
+      J.card = k ∧ J ⊆ H ∧ ∀ j ∈ H, ∃ c : J → ℝ,
+        (∀ i, |c i| ≤ 1) ∧ A.col j = ∑ i : J, c i • A.col i.1)
+    (B : ℕ) {δ : ℝ} (hδ : 0 < δ) :
+    let panels := (univ : Finset (Fin n)).powersetCard m
+    let t := ((k : ℝ) * ((n + 1 - k : ℕ) : ℝ)) / δ
+    let w := reverseEndpointMass A (n - m) univ
+    1 - δ - (∑ H ∈ panels.filter (fun H => select H = none), w H) -
+        2 * ((n - m : ℕ) : ℝ) / ((B : ℝ) + 1) ≤
+      ∑ H ∈ panels.filter (fun H => match select H with
+        | none => False
+        | some J => ∀ y : Fin k → ℝ,
+          vecEnergy y ≤ (t * (1 + (k : ℝ) * ((m - k : ℕ) : ℝ))) *
+            vecEnergy ((selectedCols A J)ᵀ *ᵥ y)),
+        budgetedReverseEndpointMass A m B (n - m) univ H := by
+  exact (sub_le_sub_right
+    (milestoneD_certified_refinement_good_mass A hA hkm hmn select hcert hδ) _).trans
+    (milestoneD_budgeted_stopped_event_mass_ge A hA hkm hmn B _)

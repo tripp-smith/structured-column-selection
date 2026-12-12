@@ -8,6 +8,13 @@ under orthogonal-row structure (`A Aᵀ = I`) for Simons Workshop Problem 4.1.
 Machine-checked randomized quasi-optimal column selection for the
 orthogonal-row case of Simons Problem 4.1.
 
+For the ideal stopped-volume sampler, a cap of `B` proposals costs at most
+`2(n-m)/(B+1)` in success probability when reducing `n` columns to a
+panel of width `m`. Conditional on completion, every panel retains its
+original volume-sampling probability. See the
+[proposal-budget proof and exact check](RESEARCH.md#stopped-volume-proposal-budget)
+and the [verification PR](https://github.com/tripp-smith/structured-column-selection/pulls?q=is%3Apr+head%3Acodex%2Fphase-stopped-proposal-budget).
+
 The stopped-volume conditioning guarantee now applies to every certified
 refiner and explicitly accounts for refinement failures. See the
 [hybrid certificate theorem](RESEARCH.md#hybrid-certificate-probability-transfer)

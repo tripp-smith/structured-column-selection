@@ -1,5 +1,41 @@
 # Research threads
 
+## Stopped-volume proposal budget
+
+For a rank-`k` Parseval frame with `n` columns, stop at width `m`
+with `k ≤ m ≤ n` and allow `B` proposals. At width `s > m`, the ideal
+rejection stage accepts with probability `(s-k)/s` when `s > 2k`.
+The dense stage uses one proposal per deletion. The determinant deletion
+identity makes the acceptance probability depend only on width, even if
+some children have zero volume.
+
+The four public contracts in
+[Theorems.lean](StructuredColumnSelection/Theorems.lean) connect these
+probabilities to conditioning.
+
+- `milestoneD_stoppedProposalAcceptance_mul_reverseDeleteProb` identifies
+  the probability of accepting a particular proposed deletion with its
+  leverage-complement score divided by the current width.
+- `milestoneD_budgeted_reverse_endpoint_factor` gives every endpoint
+  its ideal mass times the same completion probability `1-f`. The exact
+  finite recurrence for `f` has boundary values zero at the target and
+  one when the budget is empty and deletions remain.
+- `milestoneD_budgeted_stopped_missing_mass_le` bounds exhaustion by
+  `2(n-m)/(B+1)`. Each proposal advances with probability at least one half.
+- `milestoneD_budgeted_stopped_event_mass_ge` bounds the loss on any panel
+  event by the same quantity. Applying it to the certified good-output
+  event gives mass at least `1 - δ - β - 2(n-m)/(B+1)`, where `β` is
+  refinement-failure mass under the uncapped law. The energy threshold
+  is the one in the hybrid certificate theorem below.
+
+[The public contract](scripts/CompletionContract.lean) checks the
+composition. [The exact-rational test](tests/test_stopped_proposal_budget.py)
+compares proposal-by-proposal propagation with an independent enumeration
+of waiting times and the closed-form volume law on a frame with zero columns.
+The probability model uses fresh ideal random draws at each proposal.
+The Python implementation uses a supplied seed and handles the empty
+rank-zero target directly.
+
 ## Hybrid certificate probability transfer
 
 The acceptance contract is `milestoneD_certified_refinement_good_mass`.
@@ -20,8 +56,7 @@ With `β` the mass of failed refinements and `δ > 0` the panel failure
 allowance, the good certified output has mass at least `1 - δ - β`.
 The squared inverse-energy factor is
 `(k (n-k+1) / δ) (1+k(m-k))`. The theorem concerns the ideal stopped
-kernel. Proposal-budget exhaustion before producing a panel needs its
-own probability bound.
+kernel. The proposal-budget result above extends its guarantee to a finite cap.
 
 [PR #75](https://github.com/tripp-smith/structured-column-selection/pull/75)
 records the checked theorem, public contracts, and delivery evidence.
