@@ -139,6 +139,15 @@ exact Parseval input.
 Run `python3 -m experiments.panel_comparison` from the repository root.
 The [configuration](experiments/config/panel_comparison.json) fixes the
 fixtures, four seeds, 24 bisections, four basis draws and four swaps.
+The [recorded results](experiments/panel_comparison_seed12014.json)
+come from clean source revision `15099f033d2f09c7ec5602ba9bf382abb37fde9b`.
+Two fresh CPython 3.12.12 processes running
+`python3.12 -m experiments.panel_comparison --canonical` at that revision
+produced identical bytes (SHA-256
+`5bab0985d4971dcee7b5e3904f12944f580ab54b516af45fd9c96ffa37eb7f88`).
+A later run records its own revision. Compare the `frames` field when
+replaying on a different checkout.
+
 The table shows the first seed (12014). Values approximate
 $\|A_J^{-1}\|_2^2$ on the original scale. Smaller is better. The two
 hybrid columns use $f=1$.

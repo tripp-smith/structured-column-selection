@@ -62,7 +62,10 @@ theorem for callers.
 
 The [comparison generator](experiments/panel_comparison.py) and
 [configuration](experiments/config/panel_comparison.json) use grouped
-exact inputs. The adverse and wide examples favor different choices.
+exact inputs. The [frozen results](experiments/panel_comparison_seed12014.json)
+come from revision `15099f0`. The [draft](PANEL_SELECTION.md#5-a-finite-comparison)
+records the generation command and digest. The adverse and wide examples
+favor different choices.
 Keep the current default width. An observed-coefficient rule would need
 a simultaneous or sequential probability argument before adapting the
 width. The combinatorial cap covers strict exchange witnesses given a
