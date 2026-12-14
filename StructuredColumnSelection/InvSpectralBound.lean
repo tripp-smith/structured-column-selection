@@ -146,14 +146,9 @@ lemma gram_inv_shifted_nonneg {k n : ℕ}
   linarith
 
 open scoped MatrixOrder in
-lemma gram_inv_quad_le_shifted_trace {k n : ℕ}
-    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A)
-    (J : Finset (Fin n)) (hG : (selectedColGram A J).det ≠ 0)
-    (x : Fin J.card → ℝ) :
-    x ⬝ᵥ ((selectedColGram A J)⁻¹ *ᵥ x) ≤
-      (((selectedColGram A J)⁻¹).trace - (J.card : ℝ) + 1) * vecEnergy x := by
-  set G := selectedColGram A J
-  have hpsd : (G⁻¹ - 1).PosSemidef := gram_inv_sub_one_posSemidef A hA J hG
+lemma inv_quad_le_shifted_trace {k : ℕ} (G : Matrix (Fin k) (Fin k) ℝ)
+    (hpsd : (G⁻¹ - 1).PosSemidef) (x : Fin k → ℝ) :
+    x ⬝ᵥ (G⁻¹ *ᵥ x) ≤ (G⁻¹.trace - (k : ℝ) + 1) * vecEnergy x := by
   obtain ⟨C, hC⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp hpsd.nonneg
   have hstar : star C = Cᵀ := by
     ext i j
@@ -169,9 +164,9 @@ lemma gram_inv_quad_le_shifted_trace {k n : ℕ}
       _ = (C *ᵥ x) ⬝ᵥ (C *ᵥ x) := hdot
   have hle := vecEnergy_mulVec_le_frob C x
   have hMle : x ⬝ᵥ ((G⁻¹ - 1) *ᵥ x) ≤
-      (G⁻¹.trace - (J.card : ℝ)) * vecEnergy x := by
+      (G⁻¹.trace - (k : ℝ)) * vecEnergy x := by
     rw [← hquadM, hCC, Matrix.trace_sub, Matrix.trace_one] at hle
-    simpa [Fintype.card_fin, G] using hle
+    simpa only [Fintype.card_fin] using hle
   have hsplit : x ⬝ᵥ (G⁻¹ *ᵥ x) =
       x ⬝ᵥ ((G⁻¹ - 1) *ᵥ x) + vecEnergy x := by
     have hdiff : x ⬝ᵥ (G⁻¹ *ᵥ x) - vecEnergy x = x ⬝ᵥ ((G⁻¹ - 1) *ᵥ x) := by
@@ -179,9 +174,18 @@ lemma gram_inv_quad_le_shifted_trace {k n : ℕ}
     exact (sub_eq_iff_eq_add).mp hdiff
   calc
     x ⬝ᵥ (G⁻¹ *ᵥ x) = x ⬝ᵥ ((G⁻¹ - 1) *ᵥ x) + vecEnergy x := hsplit
-    _ ≤ (G⁻¹.trace - (J.card : ℝ)) * vecEnergy x + vecEnergy x :=
+    _ ≤ (G⁻¹.trace - (k : ℝ)) * vecEnergy x + vecEnergy x :=
       add_le_add_left hMle _
-    _ = (G⁻¹.trace - (J.card : ℝ) + 1) * vecEnergy x := by ring
+    _ = (G⁻¹.trace - (k : ℝ) + 1) * vecEnergy x := by ring
+
+open scoped MatrixOrder in
+lemma gram_inv_quad_le_shifted_trace {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A)
+    (J : Finset (Fin n)) (hG : (selectedColGram A J).det ≠ 0)
+    (x : Fin J.card → ℝ) :
+    x ⬝ᵥ ((selectedColGram A J)⁻¹ *ᵥ x) ≤
+      (((selectedColGram A J)⁻¹).trace - (J.card : ℝ) + 1) * vecEnergy x := by
+  exact inv_quad_le_shifted_trace _ (gram_inv_sub_one_posSemidef A hA J hG) x
 
 lemma selectedCols_energy_le_shifted_trace {k n : ℕ}
     (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A)

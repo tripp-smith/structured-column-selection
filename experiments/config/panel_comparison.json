@@ -1,0 +1,10 @@
+{
+  "baseline": "4d7b8b0b7c2a56fb6f116a543913dae3df74c7ca",
+  "frames": ["adverse38", "equal_volume", "singular", "scaled38", "wide2"],
+  "seeds": [12014, 12015, 12016, 12017],
+  "amplification": 4,
+  "proposal_cap": 4,
+  "swap_cap": 4,
+  "limits": ["1", "11/10"],
+  "spectral_bisections": 24
+}

@@ -42,9 +42,14 @@ def test_invalid_parameters(kwargs):
         hybrid_volume_sample(FRAME, **kwargs)
 
 
-def test_strict_swap_and_refinement_budget():
-    frame = [[F(599, 837), F(-22, 279), F(-86, 279), F(368, 837), F(368, 837)],
-             [F(-2, 9), F(1, 3), F(2, 3), F(4, 9), F(4, 9)]]
+@pytest.fixture
+def exchange_frame():
+    return [[F(599, 837), F(-22, 279), F(-86, 279), F(368, 837), F(368, 837)],
+            [F(-2, 9), F(1, 3), F(2, 3), F(4, 9), F(4, 9)]]
+
+
+def test_strict_swap_and_refinement_budget(exchange_frame):
+    frame = exchange_frame
     result = hybrid_volume_sample(frame, panel_size=5, max_swaps=1)
     assert result.ok and result.swaps == 1 and result.selected == (2, 3)
     baseline = cpqr_set(frame)
@@ -73,3 +78,32 @@ def test_stopped_panel_reports_exact_deletion_probabilities():
             assert step["determinant_ratio"] == after / before
             assert step["deletion_probability"] == after / before / len(retained)
         assert result.panel.gram_determinant == sum(row[j] ** 2 for j in retained)
+
+
+@pytest.mark.parametrize("limit", [0, -1, F(99, 100), 1.0, True, "1/0", "nan"])
+def test_reject_invalid_coefficient_limit(limit):
+    with pytest.raises(ValueError, match="coefficient_limit"):
+        hybrid_volume_sample(FRAME, coefficient_limit=limit)
+
+
+def test_exact_relaxed_exchange_boundary(exchange_frame):
+    frame = exchange_frame
+    boundary = F(30, 29)
+    below = boundary - F(1, 10**40)
+    at = hybrid_volume_sample(frame, panel_size=5, max_swaps=0, coefficient_limit="30/29")
+    assert at.selected == (0, 3) and at.coefficient_limit == boundary
+    assert dict(at.coefficients)[2] == (F(-30, 29), F(57, 58))
+    for j, coefficients in at.coefficients:
+        for i, value in enumerate(coefficients):
+            replacement = list(at.selected)
+            replacement[i] = j
+            assert abs(value) == abs(det(selected_cols(frame, replacement)) /
+                                     det(selected_cols(frame, at.selected))) <= boundary
+    fail = hybrid_volume_sample(frame, panel_size=5, max_swaps=0, coefficient_limit=below)
+    assert fail.status == "refinement_budget_exhausted" and fail.selected is None
+    assert fail.coefficient_limit == below and not fail.coefficients
+    after = hybrid_volume_sample(frame, panel_size=5, max_swaps=1, coefficient_limit=below)
+    assert after.ok and after.swaps == 1 and after.selected == (2, 3)
+    assert abs(det(selected_cols(frame, after.selected))) == boundary * abs(
+        det(selected_cols(frame, at.selected)))
+    assert hybrid_volume_sample(frame, panel_size=5).coefficient_limit == 1

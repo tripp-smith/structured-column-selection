@@ -5,7 +5,10 @@ The default panel width is `min(n, k * ceil(log2(k + 1)))`. The function
 also accepts an explicit `panel_size` between rank and width. It stops
 reverse sampling at that width, chooses a least-index greedy basis, and
 swaps in a column when one of its exact interpolation coefficients has
-magnitude greater than one. A successful result contains sorted basis
+magnitude strictly greater than `coefficient_limit` (default 1). Pass an
+integer, a rational string such as `"11/10"`, or a `fractions.Fraction`
+at least 1. Floats and booleans are rejected. Equality passes the check.
+The result records the exact limit even on failure. A successful result contains sorted basis
 indices, panel evidence, the number of swaps, and coefficients for every
 nonbasis panel column. Basis columns have the implied identity coefficients.
 
@@ -13,8 +16,10 @@ nonbasis panel column. Basis columns have the implied identity coefficients.
 A result with either exhaustion status has no selected basis. Sampling
 exhaustion also leaves the panel indices unavailable. The exact coefficients
 certify the bound on the retained panel. A strict exchange increases volume,
-so a basis cannot recur. The swap budget is an execution limit. The
-implementation makes no polynomial swap-count or rational bit-cost claim.
+so a basis cannot recur. A budget of `math.comb(panel_size, k) - 1`
+covers all accepted exchanges. The final certificate check costs no swap.
+This cap can be very large. The implementation makes no polynomial
+swap-count or rational bit-cost claim.
 
 The original `volume_sample` still targets square selections. On positive-rank
 square panels the hybrid calls the same deletion implementation as that API.
@@ -23,8 +28,13 @@ Python uses seeded randomness and exact rational arithmetic. See
 checks.
 
 Under the ideal stopped-panel law, the coefficient certificate transfers
-the panel conditioning bound to any successful refinement. The
-good-output mass is at least `1 - δ - β`, where `β` is the probability
+the panel conditioning bound to any successful refinement. For rank
+`k`, width `m`, limit `f` and `δ > 0`, the bound on squared inverse
+spectral norm is `(1 + k*(n-m)/((m+1-k)*δ)) * (1 + k*(m-k)*f²)`.
+A larger limit makes fewer coefficients eligible for exchange and weakens
+the certificate. The [derivation](PANEL_SELECTION.md) also covers
+conditioned frames, while the Python sampler requires Parseval rows.
+The good-output mass is at least `1 - δ - β`, where `β` is the probability
 of refinement failure under that law. Under fresh ideal random draws, a cap
 of `B = max_proposals` gives a good-output mass of at least
 `1 - δ - β - 2(n-m)/(B+1)` for input width `n` and panel width `m`.

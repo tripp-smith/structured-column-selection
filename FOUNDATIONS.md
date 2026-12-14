@@ -48,6 +48,27 @@ needs them.
 
 [Upstream determinant source](https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/PaperLib/LinearAlgebra/Determinant/CauchyBinet.lean)
 
+## Stopped-panel dependency review
+
+Keep FormalPapers at `91adefe6461210c45db016e24d90cbff62062886` with
+Lean 4.36.0 and mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
+At the [reviewed upstream tree](https://github.com/google-deepmind/formal-papers/tree/6fbdced1be1cb1154052f19f5ca64052e32dc819),
+the [export change](https://github.com/google-deepmind/formal-papers/commit/658b2fbcb57f796710fef90180ea45e5f169d282)
+leaves three required module paths unavailable.
+
+| Required import under `PaperLib` | Direct consumers |
+|---|---|
+| `Analysis.Matrix.VolumeSampling` | `Probability.SigmaMinTail`, `PaperLibBridge.VolumeExpectation` |
+| `Probability.PointProcess.DeterminantalPointProcess.VolumeSampling` | `ApproxFrame.VolumeSampling`, `PaperLibBridge.VolumeExpectation` |
+| `LinearAlgebra.Matrix.MaxVolumeSubmatrix` | `Hybrid.VolumeQRCP` |
+
+Revisit migration when replacement declarations are available and
+the original public type checks pass. Defer a standalone PaperLib
+submission. The reviewed [contribution rules](https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1cb1154052f19f5ca64052e32dc819/CONTRIBUTING.md#L204-L214)
+limit independent submissions and describe how maintainers extract
+shared foundations. The local proofs reuse the pinned Cauchy–Binet,
+adjugate, whitening and proposal results without changing either pin.
+
 ## Import audits
 
 - The determinantal `LEnsemble` and least-squares `VolumeSampling`

@@ -1058,3 +1058,171 @@ example {k n m : ℕ}
   exact (sub_le_sub_right
     (milestoneD_certified_refinement_good_mass A hA hkm hmn select hcert hδ) _).trans
     (milestoneD_budgeted_stopped_event_mass_ge A hA hkm hmn B _)
+
+-- Stopped panels and certified exchanges
+
+example {k n m : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A) (hkm : k ≤ m) (hmn : m ≤ n) :
+    (∑ H ∈ (univ : Finset (Fin n)).powersetCard m,
+      reverseEndpointMass A (n-m) univ H • (retainedGram A H)⁻¹) + (((((n - k).choose (m - k) : ℕ) : ℝ))⁻¹ • ∑ H ∈ (univ : Finset (Fin n)).powersetCard m,
+        if retainedVolume A H = 0 then (retainedGram A H).adjugate else 0) =
+      (((n+1-k : ℕ) : ℝ) / ((m+1-k : ℕ) : ℝ)) • (1 : Matrix (Fin k) (Fin k) ℝ) :=
+  milestoneD_stopped_invGram_add_singular_eq A hA hkm hmn
+
+open scoped MatrixOrder in
+example {k n m : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hkm : k ≤ m) : 0 ≤ (((((n - k).choose (m - k) : ℕ) : ℝ))⁻¹ • ∑ H ∈ (univ : Finset (Fin n)).powersetCard m,
+        if retainedVolume A H = 0 then (retainedGram A H).adjugate else 0) :=
+  milestoneD_panelDefect_nonneg A hkm
+
+example {k n m : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A) (hkm : k ≤ m) (hmn : m ≤ n) :
+    ∑ H ∈ (univ : Finset (Fin n)).powersetCard m,
+      reverseEndpointMass A (n-m) univ H * (retainedGram A H)⁻¹.trace ≤
+      (k : ℝ) * ((n+1-k : ℕ) : ℝ) / ((m+1-k : ℕ) : ℝ) :=
+  milestoneD_stopped_expected_inv_trace_le A hA hkm hmn
+
+example {k n m : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hr : (A * Aᵀ).det ≠ 0) (hkm : k ≤ m) (hmn : m ≤ n) :
+    (∑ H ∈ (univ : Finset (Fin n)).powersetCard m,
+      reverseEndpointMass A (n-m) univ H • (retainedGram A H)⁻¹) +
+      (A * Aᵀ).det⁻¹ • (((((n - k).choose (m - k) : ℕ) : ℝ))⁻¹ • ∑ H ∈ (univ : Finset (Fin n)).powersetCard m,
+        if retainedVolume A H = 0 then (retainedGram A H).adjugate else 0) =
+      (((n+1-k : ℕ) : ℝ) / ((m+1-k : ℕ) : ℝ)) • (A * Aᵀ)⁻¹ :=
+  milestoneD_fullRank_panel_invGram A hr hkm hmn
+
+example (u d a b : ℝ) (hu : 0 ≤ u) (hud : u ≤ d)
+    (ha : 1 ≤ a) (hb : 0 ≤ b) :
+    1 + b * (d-u) + a*u ≤ (1 + a*u) * (1 + b * (d-u) / (1+u)) :=
+  milestoneD_panel_tradeoff_chord u d a b hu hud ha hb
+
+example {k n m : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A) (hkm : k ≤ m) (hmn : m ≤ n)
+    {δ : ℝ} (hδ : 0 < δ) :
+    1 - δ ≤ ∑ H ∈ ((univ : Finset (Fin n)).powersetCard m).filter
+      (fun H => ∀ y : Fin k → ℝ, vecEnergy y ≤ (1 + (k : ℝ) * (n-m : ℕ) / (((m+1-k : ℕ) : ℝ) * δ)) * retainedTransposeEnergy A H y),
+      reverseEndpointMass A (n-m) univ H :=
+  milestoneD_stopped_shifted_panel_good_mass A hA hkm hmn hδ
+
+example {k n m : ℕ} {f : ℝ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A)
+    (hkm : k ≤ m) (hmn : m ≤ n) (select : Finset (Fin n) → Option (Finset (Fin n)))
+    (hcert : ∀ {H J}, H.card = m → select H = some J →
+      J.card = k ∧ J ⊆ H ∧ ∀ j ∈ H, ∃ c : J → ℝ,
+        (∀ i, |c i| ≤ f) ∧ A.col j = ∑ i : J, c i • A.col i.1)
+    {δ : ℝ} (hδ : 0 < δ) :
+    let panels := (univ : Finset (Fin n)).powersetCard m
+    let t := (1 + (k : ℝ) * (n-m : ℕ) / (((m+1-k : ℕ) : ℝ) * δ))
+    let w := reverseEndpointMass A (n - m) univ
+    1 - δ - (∑ H ∈ panels.filter (fun H => select H = none), w H) ≤
+      ∑ H ∈ panels.filter (fun H => match select H with
+        | none => False
+        | some J => ∀ y : Fin k → ℝ,
+          vecEnergy y ≤ (t * (1 + (k : ℝ) * ((m - k : ℕ) : ℝ) * f ^ 2)) *
+            vecEnergy ((selectedCols A J)ᵀ *ᵥ y)), w H :=
+  milestoneD_shifted_refinement_good_mass A hA hkm hmn select hcert hδ
+
+example {k n m : ℕ} {f : ℝ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A)
+    (hkm : k ≤ m) (hmn : m ≤ n) (select : Finset (Fin n) → Option (Finset (Fin n)))
+    (hcert : ∀ {H J}, H.card = m → select H = some J →
+      J.card = k ∧ J ⊆ H ∧ ∀ j ∈ H, ∃ c : J → ℝ,
+        (∀ i, |c i| ≤ f) ∧ A.col j = ∑ i : J, c i • A.col i.1)
+    (B : ℕ) {δ : ℝ} (hδ : 0 < δ) :
+    let panels := (univ : Finset (Fin n)).powersetCard m
+    let t := (1 + (k : ℝ) * (n-m : ℕ) / (((m+1-k : ℕ) : ℝ) * δ))
+    let w := reverseEndpointMass A (n - m) univ
+    1 - δ - (∑ H ∈ panels.filter (fun H => select H = none), w H) -
+        2 * ((n-m : ℕ) : ℝ) / ((B : ℝ) + 1) ≤
+      ∑ H ∈ panels.filter (fun H => match select H with
+        | none => False
+        | some J => ∀ y : Fin k → ℝ,
+          vecEnergy y ≤ (t * (1 + (k : ℝ) * ((m - k : ℕ) : ℝ) * f ^ 2)) *
+            vecEnergy ((selectedCols A J)ᵀ *ᵥ y)), budgetedReverseEndpointMass A m B (n-m) univ H :=
+  milestoneD_budgeted_shifted_refinement_good_mass A hA hkm hmn select hcert B hδ
+
+example {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) {H J : Finset (Fin n)} (hJ : J.card = k)
+    (hdet : (colsSubmatrix A J hJ).det ≠ 0) {f : ℝ}
+    (hdone : ∀ j ∈ H, ∀ i, |((colsSubmatrix A J hJ)⁻¹ * A) i j| ≤ f) :
+    ∀ j ∈ H, ∃ c : J → ℝ,
+      (∀ i, |c i| ≤ f) ∧ A.col j = ∑ i : J, c i • A.col i.1 :=
+  milestoneD_terminal_interpolation A hJ hdet hdone
+
+example {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) {J L : Fin k → Fin n} {f : ℝ}
+    (hJ : (A.submatrix id J).det ≠ 0) (hs : CoefficientSwap A f J L) :
+    |(A.submatrix id J).det| * f < |(A.submatrix id L).det| :=
+  milestoneD_swap_growth A hJ hs
+
+example {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) {s : ℕ} {f : ℝ} (hf : 1 ≤ f) (H : Finset (Fin n))
+    (J : Fin (s+1) → Fin k → Fin n)
+    (hpanel : ∀ t i, J t i ∈ H)
+    (hstart : (A.submatrix id (J 0)).det ≠ 0)
+    (hstep : ∀ t : Fin s, CoefficientSwap A f (J t.castSucc) (J t.succ)) :
+    s + 1 ≤ H.card.choose k ∧
+    |(A.submatrix id (J 0)).det| * f ^ s ≤ |(A.submatrix id (J (Fin.last s))).det| :=
+  milestoneD_swap_run_bounds A hf H J hpanel hstart hstep
+
+example {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) {B : ℕ} {f : ℝ} (hf : 1 ≤ f) (H : Finset (Fin n))
+    (hcap : H.card.choose k - 1 ≤ B)
+    (J : Fin (B + 1 + 1) → Fin k → Fin n)
+    (hpanel : ∀ t i, J t i ∈ H)
+    (hstart : (A.submatrix id (J 0)).det ≠ 0)
+    (hstep : ∀ t : Fin (B + 1), CoefficientSwap A f (J t.castSucc) (J t.succ)) :
+    False :=
+  milestoneD_swap_budget_suffices A hf H hcap J hpanel hstart hstep
+
+example {k n : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) {s : ℕ} {f : ℝ} (hf : 1 < f) (H : Finset (Fin n))
+    (J : Fin (s+1) → Fin k → Fin n)
+    (hpanel : ∀ t i, J t i ∈ H)
+    (hstart : (A.submatrix id (J 0)).det ≠ 0)
+    (hstep : ∀ t : Fin s, CoefficientSwap A f (J t.castSucc) (J t.succ)) :
+    (s : ℝ) ≤ Real.log (|(A.submatrix id (J (Fin.last s))).det| /
+      |(A.submatrix id (J 0)).det|) / Real.log f :=
+  milestoneD_swap_log_bound A hf H J hpanel hstart hstep
+
+example {k n m : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hr : (A * Aᵀ).det ≠ 0) (hkm : k ≤ m) (hmn : m ≤ n)
+    (H : Finset (Fin n)) (hc : H.card = m) :
+    reverseEndpointMass A (n - m) univ H =
+      retainedVolume A H / ((((n - k).choose (m - k) : ℕ) : ℝ) * (A * Aᵀ).det) :=
+  milestoneD_fullRank_stopped_mass A hr hkm hmn H hc
+
+example {k n m : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hr : (A * Aᵀ).det ≠ 0) (hkm : k ≤ m) (hmn : m ≤ n)
+    (W : Matrix (Fin k) (Fin k) ℝ) (hw : W.det ≠ 0) (H : Finset (Fin n)) :
+    reverseEndpointMass (W * A) (n-m) univ H = reverseEndpointMass A (n-m) univ H :=
+  milestoneD_stopped_mass_mul_left A hr hkm hmn W hw H
+
+example {k n m : ℕ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hr : (A * Aᵀ).det ≠ 0)
+    (hkm : k ≤ m) (hmn : m ≤ n) {a δ : ℝ} (ha : 0 < a)
+    (hlower : ∀ x, a * vecEnergy x ≤ vecEnergy (Aᵀ *ᵥ x)) (hd : 0 < δ) :
+    1 - δ ≤ ∑ H ∈ ((univ : Finset (Fin n)).powersetCard m).filter
+      (fun H => ∀ x : Fin k → ℝ,
+        vecEnergy x ≤ (1 + (k : ℝ) * (n-m : ℕ) / (((m+1-k : ℕ) : ℝ) * δ)) / a * retainedTransposeEnergy A H x),
+      reverseEndpointMass A (n-m) univ H :=
+  milestoneD_conditioned_panel_good_mass A hr hkm hmn ha hlower hd
+
+example {k n m : ℕ} {f : ℝ}
+    (A : Matrix (Fin k) (Fin n) ℝ) (hr : (A * Aᵀ).det ≠ 0)
+    {a : ℝ} (ha : 0 < a) (hlower : ∀ x, a * vecEnergy x ≤ vecEnergy (Aᵀ *ᵥ x))
+    (hkm : k ≤ m) (hmn : m ≤ n) (select : Finset (Fin n) → Option (Finset (Fin n)))
+    (hcert : ∀ {H J}, H.card = m → select H = some J →
+      J.card = k ∧ J ⊆ H ∧ ∀ j ∈ H, ∃ c : J → ℝ,
+        (∀ i, |c i| ≤ f) ∧ A.col j = ∑ i : J, c i • A.col i.1)
+    {δ : ℝ} (hδ : 0 < δ) :
+    let panels := (univ : Finset (Fin n)).powersetCard m
+    let t := (1 + (k : ℝ) * (n-m : ℕ) / (((m+1-k : ℕ) : ℝ) * δ)) / a
+    let w := reverseEndpointMass A (n - m) univ
+    1 - δ - (∑ H ∈ panels.filter (fun H => select H = none), w H) ≤
+      ∑ H ∈ panels.filter (fun H => match select H with
+        | none => False
+        | some J => ∀ y : Fin k → ℝ,
+          vecEnergy y ≤ (t * (1 + (k : ℝ) * ((m - k : ℕ) : ℝ) * f ^ 2)) *
+            vecEnergy ((selectedCols A J)ᵀ *ᵥ y)), w H :=
+  milestoneD_conditioned_refinement_good_mass A hr ha hlower hkm hmn select hcert hδ

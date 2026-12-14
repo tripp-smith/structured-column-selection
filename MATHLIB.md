@@ -185,3 +185,12 @@ quantifier, `tendsto_pow_const_div_const_pow_of_one_lt` in
 `Analysis.SpecificLimits.Normed` supplies geometric-over-polynomial domination
 after the explicit finite family theorem. Reuse completion/prefix results;
 do not create another QR algorithm abstraction.
+
+## Stopped panels
+
+`sum_panel_subsets` in [PanelExpectation.lean](StructuredColumnSelection/Hybrid/PanelExpectation.lean)
+counts completions of a small subset in a sum over larger subsets. Its
+codomain is any additive commutative monoid. A future generalization
+could replace `Fin n` and `univ` with an arbitrary finite ground set.
+The proof already uses Mathlib's `card_filter_powersetCard_subset`.
+Keep reverse-process and conditioning declarations local.
