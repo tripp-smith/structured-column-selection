@@ -5,7 +5,7 @@ under orthogonal-row structure (`A Aᵀ = I`) for Simons Workshop Problem 4.1.
 
 ## Status
 
-### Stopped-panel conditioning · local implementation, CI pending
+### Stopped-panel conditioning
 
 The [research draft](PANEL_SELECTION.md) gives the exact singular-panel
 correction, a shifted probability bound and the cost of refining a panel
@@ -17,7 +17,8 @@ example where the small panel loses essential columns.
 Use [`coefficient_limit`](APPLICATION.md) for exact relaxed exchanges.
 See the [proof contracts](RESEARCH.md#stopped-panel-conditioning) and
 [dependency audit](FOUNDATIONS.md#stopped-panel-dependency-review).
-The original fixed-rank and CPQR claims keep their previous scope.
+[PR #77](https://github.com/tripp-smith/structured-column-selection/pull/77)
+tracks local verification and GitHub checks for this extension.
 
 ### Existing results
 
