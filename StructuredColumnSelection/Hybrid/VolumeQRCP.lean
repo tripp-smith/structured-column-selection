@@ -202,6 +202,60 @@ def retainedTransposeEnergy {k n : ℕ} (A : Matrix (Fin k) (Fin n) ℝ)
 
 /-- Any coefficient certificate transfers the panel energy bound. A local
 exchange algorithm can supply this certificate without global maximization. -/
+theorem retainedTransposeEnergy_le_of_relaxed {k n : ℕ} {f : ℝ}
+    (A : Matrix (Fin k) (Fin n) ℝ) {H J : Finset (Fin n)} (hJH : J ⊆ H)
+    (hinterp : ∀ j ∈ H, ∃ c : J → ℝ,
+      (∀ i, |c i| ≤ f) ∧ A.col j = ∑ i : J, c i • A.col i.1)
+    (y : Fin k → ℝ) :
+    retainedTransposeEnergy A H y ≤
+      (1 + (J.card : ℝ) * ((H.card - J.card : ℕ) : ℝ) * f ^ 2) *
+        vecEnergy ((selectedCols A J)ᵀ *ᵥ y) := by
+  classical
+  let e := J.orderIsoOfFin rfl
+  let v := (selectedCols A J)ᵀ *ᵥ y
+  let score := fun j => y ⬝ᵥ A.col j
+  have hentry (i : Fin J.card) : score (e i) = v i := by
+    change y ⬝ᵥ A.col (e i) = ((selectedCols A J)ᵀ *ᵥ y) i
+    simp only [mulVec, selectedCols, Matrix.transpose_apply, Matrix.submatrix_apply, Matrix.col,
+      id_eq, dotProduct_comm]
+    rfl
+  have hcore : ∑ j ∈ J, score j ^ 2 = vecEnergy v := by
+    calc
+      _ = ∑ j ∈ (univ : Finset (Fin J.card)).image (J.orderEmbOfFin rfl), score j ^ 2 :=
+        congrArg (fun S => ∑ j ∈ S, score j ^ 2) (image_orderEmbOfFin_univ J rfl).symm
+      _ = _ := by
+        rw [sum_image (J.orderEmbOfFin rfl).injective.injOn]
+        unfold vecEnergy
+        exact sum_congr rfl fun i _ => congrArg (· ^ 2) (hentry i)
+  have hbound (j : Fin n) (hj : j ∈ H) : score j ^ 2 ≤ (J.card : ℝ) * f ^ 2 * vecEnergy v := by
+    obtain ⟨c, hc, hcomb⟩ := hinterp j hj
+    let w : Fin J.card → ℝ := fun i => c (e i)
+    have hf : score j = w ⬝ᵥ v := by
+      change y ⬝ᵥ A.col j = _
+      rw [hcomb, dotProduct_sum]
+      simp only [dotProduct_smul, smul_eq_mul]
+      rw [← e.toEquiv.sum_comp]
+      simp only [← hentry, score, w, dotProduct]
+      rfl
+    have hw : vecEnergy w ≤ (J.card : ℝ) * f ^ 2 := by
+      calc
+        vecEnergy w ≤ ∑ _i : Fin J.card, f ^ 2 := by
+          refine sum_le_sum fun i _ => ?_
+          rw [← sq_abs]
+          exact pow_le_pow_left₀ (abs_nonneg _) (hc (e i)) 2
+        _ = _ := by simp
+    rw [hf]
+    exact (energy_cauchy w v).trans (mul_le_mul_of_nonneg_right hw (vecEnergy_nonneg v))
+  have hrest : ∑ j ∈ H \ J, score j ^ 2 ≤
+      ((H.card - J.card : ℕ) : ℝ) * ((J.card : ℝ) * f ^ 2 * vecEnergy v) := by
+    calc
+      _ ≤ ∑ _j ∈ H \ J, (J.card : ℝ) * f ^ 2 * vecEnergy v :=
+        sum_le_sum fun j hj => hbound j (mem_sdiff.mp hj).1
+      _ = _ := by simp [card_sdiff_of_subset hJH, nsmul_eq_mul]
+  change ∑ j ∈ H, score j ^ 2 ≤ (1 + (J.card : ℝ) * ((H.card - J.card : ℕ) : ℝ) * f ^ 2) * vecEnergy v
+  rw [← sum_sdiff hJH, hcore]
+  linarith
+
 theorem retainedTransposeEnergy_le_of_interpolation {k n : ℕ}
     (A : Matrix (Fin k) (Fin n) ℝ) {H J : Finset (Fin n)} (hJH : J ⊆ H)
     (hinterp : ∀ j ∈ H, ∃ c : J → ℝ,
@@ -210,53 +264,7 @@ theorem retainedTransposeEnergy_le_of_interpolation {k n : ℕ}
     retainedTransposeEnergy A H y ≤
       (1 + (J.card : ℝ) * ((H.card - J.card : ℕ) : ℝ)) *
         vecEnergy ((selectedCols A J)ᵀ *ᵥ y) := by
-  classical
-  let e := J.orderIsoOfFin rfl
-  let v := (selectedCols A J)ᵀ *ᵥ y
-  let f := fun j => y ⬝ᵥ A.col j
-  have hentry (i : Fin J.card) : f (e i) = v i := by
-    change y ⬝ᵥ A.col (e i) = ((selectedCols A J)ᵀ *ᵥ y) i
-    simp only [mulVec, selectedCols, Matrix.transpose_apply, Matrix.submatrix_apply, Matrix.col,
-      id_eq, dotProduct_comm]
-    rfl
-  have hcore : ∑ j ∈ J, f j ^ 2 = vecEnergy v := by
-    calc
-      _ = ∑ j ∈ (univ : Finset (Fin J.card)).image (J.orderEmbOfFin rfl), f j ^ 2 :=
-        congrArg (fun S => ∑ j ∈ S, f j ^ 2) (image_orderEmbOfFin_univ J rfl).symm
-      _ = _ := by
-        rw [sum_image (J.orderEmbOfFin rfl).injective.injOn]
-        unfold vecEnergy
-        exact sum_congr rfl fun i _ => congrArg (· ^ 2) (hentry i)
-  have hbound (j : Fin n) (hj : j ∈ H) : f j ^ 2 ≤ (J.card : ℝ) * vecEnergy v := by
-    obtain ⟨c, hc, hcomb⟩ := hinterp j hj
-    let w : Fin J.card → ℝ := fun i => c (e i)
-    have hf : f j = w ⬝ᵥ v := by
-      change y ⬝ᵥ A.col j = _
-      rw [hcomb, dotProduct_sum]
-      simp only [dotProduct_smul, smul_eq_mul]
-      rw [← e.toEquiv.sum_comp]
-      simp only [← hentry, f, w, dotProduct]
-      rfl
-    have hw : vecEnergy w ≤ J.card := by
-      calc
-        vecEnergy w ≤ ∑ _i : Fin J.card, (1 : ℝ) := by
-          refine Finset.sum_le_sum fun i _ => ?_
-          have h : |w i| ≤ 1 := hc (e i)
-          have hh := mul_nonneg (abs_nonneg (w i)) (sub_nonneg.mpr h)
-          rw [← sq_abs]
-          nlinarith only [h, hh]
-        _ = _ := by simp
-    rw [hf]
-    exact (energy_cauchy w v).trans (mul_le_mul_of_nonneg_right hw (vecEnergy_nonneg v))
-  have hrest : ∑ j ∈ H \ J, f j ^ 2 ≤
-      ((H.card - J.card : ℕ) : ℝ) * ((J.card : ℝ) * vecEnergy v) := by
-    calc
-      _ ≤ ∑ _j ∈ H \ J, (J.card : ℝ) * vecEnergy v :=
-        sum_le_sum fun j hj => hbound j (mem_sdiff.mp hj).1
-      _ = _ := by simp [card_sdiff_of_subset hJH, nsmul_eq_mul]
-  change ∑ j ∈ H, f j ^ 2 ≤ (1 + (J.card : ℝ) * ((H.card - J.card : ℕ) : ℝ)) * vecEnergy v
-  rw [← sum_sdiff hJH, hcore]
-  linarith
+  simpa using retainedTransposeEnergy_le_of_relaxed (f := 1) A hJH hinterp y
 
 theorem hybridRefinedSet_transpose_energy {k n : ℕ} (A : Matrix (Fin k) (Fin n) ℝ)
     (H : Finset (Fin n)) (y : Fin k → ℝ) :
@@ -383,6 +391,55 @@ private theorem reverseEndpointMass_nonneg' {k n : ℕ} (A : Matrix (Fin k) (Fin
 open Classical in
 /-- The stopped-panel bound applies to any coefficient-certified refinement.
 Panels on which refinement fails are charged at their exact endpoint mass. -/
+theorem certified_refinement_of_panel_mass {k n m : ℕ} {f t : ℝ}
+    (A : Matrix (Fin k) (Fin n) ℝ)
+    (select : Finset (Fin n) → Option (Finset (Fin n)))
+    (hcert : ∀ {H J}, H.card = m → select H = some J →
+      J.card = k ∧ J ⊆ H ∧ ∀ j ∈ H, ∃ c : J → ℝ,
+        (∀ i, |c i| ≤ f) ∧ A.col j = ∑ i : J, c i • A.col i.1)
+    {δ : ℝ} (ht : 0 ≤ t)
+    (hpanelMass : 1 - δ ≤ ∑ H ∈ ((univ : Finset (Fin n)).powersetCard m).filter
+      (fun H => ∀ y : Fin k → ℝ, vecEnergy y ≤ t * retainedTransposeEnergy A H y),
+      reverseEndpointMass A (n-m) univ H) :
+    let panels := (univ : Finset (Fin n)).powersetCard m
+    let w := reverseEndpointMass A (n - m) univ
+    1 - δ - (∑ H ∈ panels.filter (fun H => select H = none), w H) ≤
+      ∑ H ∈ panels.filter (fun H => match select H with
+        | none => False
+        | some J => ∀ y : Fin k → ℝ,
+          vecEnergy y ≤ (t * (1 + (k : ℝ) * ((m - k : ℕ) : ℝ) * f ^ 2)) *
+            vecEnergy ((selectedCols A J)ᵀ *ᵥ y)), w H := by
+  classical
+  intro panels w
+  apply sub_le_iff_le_add.mpr
+  refine hpanelMass.trans ?_
+  simp only [Finset.sum_filter, ← Finset.sum_add_distrib]
+  refine sum_le_sum fun H hH => ?_
+  have hc : H.card = m := (mem_powersetCard.mp hH).2
+  have hw : 0 ≤ w H := reverseEndpointMass_nonneg' A (n - m) univ H
+  change (if ∀ y : Fin k → ℝ, vecEnergy y ≤ t * retainedTransposeEnergy A H y
+    then w H else 0) ≤ _
+  cases hs : select H with
+  | none =>
+    simp only [ite_false, ite_true, zero_add]
+    split_ifs <;> first | exact le_rfl | exact hw
+  | some J =>
+    obtain ⟨hJ, hsub, hinterp⟩ := hcert hc hs
+    simp only [reduceCtorEq, ite_false, add_zero]
+    by_cases hg : ∀ y : Fin k → ℝ, vecEnergy y ≤ t * retainedTransposeEnergy A H y
+    · have hgood (y : Fin k → ℝ) :
+          vecEnergy y ≤ (t * (1 + (k : ℝ) * ((m - k : ℕ) : ℝ) * f ^ 2)) *
+            vecEnergy ((selectedCols A J)ᵀ *ᵥ y) := by
+        have hpanel := retainedTransposeEnergy_le_of_relaxed A hsub hinterp y
+        have hfactor : 1 + (J.card : ℝ) * ((H.card - J.card : ℕ) : ℝ) * f ^ 2 =
+            1 + (k : ℝ) * ((m - k : ℕ) : ℝ) * f ^ 2 := by rw [hJ, hc]
+        rw [hfactor] at hpanel
+        exact (hg y).trans (by simpa only [mul_assoc] using mul_le_mul_of_nonneg_left hpanel ht)
+      rw [ite_eq_left hg, ite_eq_left hgood]
+    · rw [ite_eq_right hg]
+      split_ifs <;> first | exact hw | exact le_rfl
+
+open Classical in
 theorem certified_refinement_good_mass {k n m : ℕ}
     (A : Matrix (Fin k) (Fin n) ℝ) (hA : OrthogonalRows A)
     (hkm : k ≤ m) (hmn : m ≤ n) (select : Finset (Fin n) → Option (Finset (Fin n)))
@@ -399,36 +456,8 @@ theorem certified_refinement_good_mass {k n m : ℕ}
         | some J => ∀ y : Fin k → ℝ,
           vecEnergy y ≤ (t * (1 + (k : ℝ) * ((m - k : ℕ) : ℝ))) *
             vecEnergy ((selectedCols A J)ᵀ *ᵥ y)), w H := by
-  classical
-  intro panels t w
-  have ht : 0 ≤ t := by dsimp only [t]; positivity
-  apply sub_le_iff_le_add.mpr
-  refine (reverse_stopped_panel_good_mass A hA hkm hmn hδ).trans ?_
-  simp only [Finset.sum_filter, ← Finset.sum_add_distrib]
-  refine sum_le_sum fun H hH => ?_
-  have hc : H.card = m := (mem_powersetCard.mp hH).2
-  have hw : 0 ≤ w H := reverseEndpointMass_nonneg' A (n - m) univ H
-  change (if ∀ y : Fin k → ℝ, vecEnergy y ≤ t * retainedTransposeEnergy A H y
-    then w H else 0) ≤ _
-  cases hs : select H with
-  | none =>
-    simp only [ite_false, ite_true, zero_add]
-    split_ifs <;> first | exact le_rfl | exact hw
-  | some J =>
-    obtain ⟨hJ, hsub, hinterp⟩ := hcert hc hs
-    simp only [reduceCtorEq, ite_false, add_zero]
-    by_cases hg : ∀ y : Fin k → ℝ, vecEnergy y ≤ t * retainedTransposeEnergy A H y
-    · have hgood (y : Fin k → ℝ) :
-          vecEnergy y ≤ (t * (1 + (k : ℝ) * ((m - k : ℕ) : ℝ))) *
-            vecEnergy ((selectedCols A J)ᵀ *ᵥ y) := by
-        have hpanel := retainedTransposeEnergy_le_of_interpolation A hsub hinterp y
-        have hfactor : 1 + (J.card : ℝ) * ((H.card - J.card : ℕ) : ℝ) =
-            1 + (k : ℝ) * ((m - k : ℕ) : ℝ) := by rw [hJ, hc]
-        rw [hfactor] at hpanel
-        exact (hg y).trans (by simpa only [mul_assoc] using mul_le_mul_of_nonneg_left hpanel ht)
-      rw [ite_eq_left hg, ite_eq_left hgood]
-    · rw [ite_eq_right hg]
-      split_ifs <;> first | exact hw | exact le_rfl
+  simpa using certified_refinement_of_panel_mass (f := 1) A select hcert
+    (by positivity) (reverse_stopped_panel_good_mass A hA hkm hmn hδ)
 
 open Classical in
 /-- Sampling a panel and refining by maximum volume has a polynomial

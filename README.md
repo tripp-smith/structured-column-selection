@@ -5,6 +5,23 @@ under orthogonal-row structure (`A Aᵀ = I`) for Simons Workshop Problem 4.1.
 
 ## Status
 
+### Stopped-panel conditioning
+
+The [research draft](PANEL_SELECTION.md) gives the exact singular-panel
+correction, a shifted probability bound and the cost of refining a panel
+to a basis. Increasing panel width improves the panel bound, but an
+intermediate width cannot improve the combined bound over both endpoints.
+The [comparison](PANEL_SELECTION.md#5-a-finite-comparison) includes a wide
+example where the small panel loses essential columns.
+
+Use [`coefficient_limit`](APPLICATION.md) for exact relaxed exchanges.
+See the [proof contracts](RESEARCH.md#stopped-panel-conditioning) and
+[dependency audit](FOUNDATIONS.md#stopped-panel-dependency-review).
+[PR #77](https://github.com/tripp-smith/structured-column-selection/pull/77)
+tracks local verification and GitHub checks for this extension.
+
+### Existing results
+
 Machine-checked randomized quasi-optimal column selection for the
 orthogonal-row case of Simons Problem 4.1.
 

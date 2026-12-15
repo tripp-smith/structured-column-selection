@@ -1,4 +1,18 @@
-# Research checkpoint (2026-08-16)
+# Research checkpoint
+
+**PROVED**. For a fixed panel width, the inverse-Gram expectation has an
+explicit positive semidefinite correction from singular panels. Subtracting
+the identity before applying Markov gives the threshold
+`1 + k(n-m)/((m+1-k)δ)`. Certified refinement with coefficient limit
+`f ≥ 1` multiplies it by `1 + k(m-k)f²`. An interior width cannot beat
+both endpoint widths on that product for positive rank.
+
+The [research draft](PANEL_SELECTION.md) explains the exchange budget,
+the transfer through whitening and the comparison on five fixtures.
+The next open question is how to certify a width chosen from observed
+coefficients. See the [proof contracts](RESEARCH.md#stopped-panel-conditioning)
+and [PR #77](https://github.com/tripp-smith/structured-column-selection/pull/77)
+for verification.
 
 **PROVED**. The ideal stopped-volume sampler exhausts a cap of `B`
 proposals with probability at most `2(n-m)/(B+1)` for `k ≤ m ≤ n`.

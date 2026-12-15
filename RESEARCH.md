@@ -1,5 +1,76 @@
 # Research threads
 
+## Stopped-panel conditioning
+
+Work from main `4d7b8b0` in five ordered stages. Keep the original obligations
+below intact. Use the existing ideal kernel, real Gram matrices and exact
+rational checks. The Python random generator remains outside Lean.
+
+1. For a size-m retained panel H write G = retainedGram A H and
+   q = choose(n-k,m-k), with k ≤ m ≤ n. Prove
+   `milestoneD_stopped_invGram_add_singular_eq` and
+   `milestoneD_stopped_expected_inv_trace_le` in the public interface.
+   Sum the square adjugate formula inside each panel and count extensions.
+   The actual expectation plus the sum of singular adjugates divided by q
+   must equal (n+1-k)/(m+1-k) times I for Parseval rows. Compare
+   [Dereziński and Warmuth, Theorem 6](https://www.jmlr.org/papers/volume19/17-781/17-781.pdf#page=10).
+   Check exact square, interior, full-width and deficient panels.
+2. For δ > 0 bound the excess inverse trace on positive mass panels.
+   Target the inverse-energy threshold 1 + k(n-m)/((m+1-k)δ).
+   Transfer through interpolation with factor 1 + k(m-k) and retain
+   both refinement failure mass and the proposal cap loss. If blocked,
+   record the weaker unshifted k(n+1-k)/((m+1-k)δ) separately.
+3. Use Cramer's rule for each strict exchange. Bound accepted exchanges
+   by choose(m,k)-1 and study a rational threshold f ≥ 1 with relaxed
+   factor 1 + k(m-k)f². Check equality at the threshold and exhausted
+   budgets. No polynomial runtime or bit-cost guarantee.
+4. Freeze a small exact suite before running comparisons. Evaluate greedy,
+   amplified and single volume draws, hybrid, inverse-trace increment
+   and forward derandomized selection under the same conditioning metric.
+   Report work, failures and limits on adaptive choice. No distributional
+   claims from a finite sample.
+5. Normalize the panel law for full row rank, prove invariance under
+   invertible row transformations and transfer the conditioning inequality
+   with an explicit lower frame bound. Preserve the CPQR tie convention
+   without assuming invariance of pivots.
+
+Audit every new milestone via public expected-type consumers and
+`#print axioms`. Run independent rational checks and `./scripts/verify.sh`.
+Only a passing exact-revision CI run establishes CI verification.
+
+### Implementation and decision
+
+The [research draft](PANEL_SELECTION.md) gives the derivations and a
+finite comparison. The existing [actual inverse audit](#goal-audit-and-phase-d-actual-inverse-contract-2026-10-24)
+is extended to every width. The original Milestone C equality for
+arbitrary Parseval frames still fails at singular support. The result
+here strengthens the Milestone D tail. Milestones E and F are unchanged.
+
+| Module under `StructuredColumnSelection/Hybrid` | Key public consumers, with prefix `milestoneD_` | Independent check |
+|---|---|---|
+| PanelExpectation | `stopped_invGram_add_singular_eq`, `panelDefect_nonneg`, `stopped_expected_inv_trace_le`, `fullRank_panel_invGram` | Deletion paths, LDLᵀ solves and cofactors in `tests/test_panel_expectation.py` |
+| PanelTail | `stopped_shifted_panel_good_mass`, `shifted_refinement_good_mass`, `budgeted_shifted_refinement_good_mass`, `panel_tradeoff_chord` | Principal minors at square, interior and full widths |
+| Exchange | `swap_growth`, `swap_run_bounds`, `swap_budget_suffices`, `swap_log_bound`, `terminal_interpolation` | Replacement determinants and exact threshold neighbors in `tests/test_hybrid.py` |
+| ConditionedPanel | `fullRank_stopped_mass`, `stopped_mass_mul_left`, `conditioned_panel_good_mass`, `conditioned_refinement_good_mass` | An invertible shear preserves the law and changes the first pivot |
+
+The public [type checks](scripts/CompletionContract.lean) expand the
+correction, count and probability threshold. The [audit](scripts/AxiomAudit.lean)
+checks transitive axioms. The existing
+[proposal proof](#stopped-volume-proposal-budget) supplies the sampling
+loss. Keep the original unit-limit consumers and the earlier unshifted
+theorem for callers.
+
+The [comparison generator](experiments/panel_comparison.py) and
+[configuration](experiments/config/panel_comparison.json) use grouped
+exact inputs. The [frozen results](experiments/panel_comparison_seed12014.json)
+come from revision `15099f0`. The [draft](PANEL_SELECTION.md#5-a-finite-comparison)
+records the generation command and digest. The adverse and wide examples
+favor different choices.
+Keep the current default width. An observed-coefficient rule would need
+a simultaneous or sequential probability argument before adapting the
+width. The combinatorial cap covers strict exchange witnesses given a
+valid initial basis. The Lean proof does not verify Python control flow.
+
 ## Stopped-volume proposal budget
 
 For a rank-`k` Parseval frame with `n` columns, stop at width `m`
@@ -248,6 +319,7 @@ not close an open row. Historical thread entries below are delivery logs.
 | B. Volume weights sum to 1 | closed | `milestoneB_cauchyBinet`, `milestoneB_volume_normalization` | |
 | C. Finite inverse-Gram identity | closed as the adjugate sum | `milestoneC_adjugate_sum`, `milestoneC_inverse_gram_expectation` | a naive inverse that drops singular blocks |
 | D. All-frame actual inverse expectation | the unconditional equality is false | `milestoneD_actual_expectation_equality_obstruction`, the inequality `milestoneD_actual_expected_inv_trace_le`, and `milestoneD_actual_inverse_energy_good_mass` | the original boxed equality |
+| D. Stopped-panel extension | proved for each fixed width | [Panel law, correction, shifted tail and refinement](#stopped-panel-conditioning) under the stated certificate and budget hypotheses | an adaptive choice of width or a bound on Python bit cost |
 | D. Efficient reverse sampler | closed as a finite kernel law | `milestoneD_reverse_sampler_law` | a claim that Python draws are formally extracted |
 | E outcome 1. Polynomial CPQR bound for every orthogonal-row matrix | refuted | `milestoneE_cpqr_no_joint_polynomial` rules out the universal positive statement | maximum-volume bases and conditional CPQR bounds use a different selector or additional hypotheses |
 | E outcome 2. Machine-checked counterexample past the named polynomial | closed | `milestoneE_wide_adverse_family`, `milestoneE_cpqr_no_joint_polynomial`, and `milestoneE_cpqr_named_polynomial_obstruction`: for every `m ≥ 2`, exact `AAᵀ = I`, CPQR set equal to the leading prefix, image energy `1`, and `‖x‖² ≥ ((2m/3)(4/3)^(m-1))²`; for every `d` and `C > 0`, `C(n+k+1)^{2d} ‖A_J x‖² < ‖x‖²`; and the `d = 4`, `C = 1` case `max(n³, k³, (k(n-k+1))²)² ‖A_J x‖² < ‖x‖²` | `frame38` (kills only `C = 1`; about `4.37` against `512`), the float `4×12` record, and scalar crossings with `frame_certified = False` |

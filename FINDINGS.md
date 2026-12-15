@@ -1,5 +1,24 @@
 # Findings
 
+## Stopped-panel conditioning
+
+**Proved in Lean.** For Parseval rows the actual mean inverse panel Gram
+plus a positive semidefinite correction equals `(n+1-k)/(m+1-k) I`.
+Subtracting the identity before Markov gives threshold
+`1 + k(n-m)/((m+1-k)δ)`, exactly one for the full panel. A certified
+refinement multiplies this by `1 + k(m-k)f²`. For positive rank and
+`f ≥ 1`, an interior width cannot beat both endpoints on this product.
+Strict swaps terminate in at most `choose(m,k)-1` exchanges. Invertible
+left transformations preserve the stopped law. A positive lower frame
+bound transfers the ideal guarantee to raw coordinates.
+
+**Observed.** The full-panel hybrid reduced squared inverse spectral norm
+from about 19.10 to 4.21 on the adverse 3 × 8 witness. On the wide
+fixture at seed 12014, the width-eight hybrid scored about 2088.26
+against CPQR's 231.05. The [comparison](PANEL_SELECTION.md#5-a-finite-comparison)
+does not establish a universal ranking, an adaptive policy or a new
+Milestone E result.
+
 ## Stopped-volume proposal budget
 
 **PROVED**. All panels have the same completion factor under a finite

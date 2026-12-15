@@ -4,6 +4,16 @@
   "note": "Frozen evidence inventory. Numeric files are behavior records. The 3x8 witness is a computational certificate in SmallInstanceChecks and is not a public theorem. None of these files closes Milestone E. New canonical writes require a clean git worktree.",
   "artifacts": [
     {
+      "path": "experiments/panel_comparison_seed12014.json",
+      "kind": "census",
+      "evidence": "numeric",
+      "container": "object",
+      "provenance": "recorded_revision",
+      "revision": "15099f033d2f09c7ec5602ba9bf382abb37fde9b",
+      "generator": "python3.12 -m experiments.panel_comparison --canonical",
+      "closes_milestone_e": false
+    },
+    {
       "path": "experiments/census_seed0.json",
       "kind": "census",
       "evidence": "numeric",

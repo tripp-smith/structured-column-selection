@@ -905,6 +905,14 @@ spectral bound of Theorem R1 on invertible blocks. Independent
 rational enumerations are in
 `StructuredColumnSelection/SmallInstanceChecks.lean`.
 
+Status note (stopped panels). The
+[rectangular extension](RESEARCH.md#stopped-panel-conditioning) exports
+`milestoneD_stopped_invGram_add_singular_eq`,
+`milestoneD_budgeted_shifted_refinement_good_mass`,
+`milestoneD_swap_run_bounds` and
+`milestoneD_conditioned_refinement_good_mass`. The correction to the
+actual inverse expectation remains necessary at square width as well.
+
 ### Milestone E: CPQR characterization
 
 One of the following must be delivered:

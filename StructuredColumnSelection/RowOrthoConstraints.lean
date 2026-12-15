@@ -1,3 +1,4 @@
+import Mathlib.Analysis.Real.Sqrt
 import StructuredColumnSelection.TriangularBound
 
 /-!
